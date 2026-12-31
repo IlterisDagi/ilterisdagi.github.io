@@ -134,7 +134,7 @@ html,body,#game{overflow-x:clip}.hand .card{isolation:isolate}#game{overflow-y:v
 <label for="code">Lobi ID</label><div class="row" style="margin-top:7px"><input id="code" maxlength="6" placeholder="ABC123" autocomplete="off"><button type="button" id="join">Katıl →</button></div>
 </form></div>
 <div id="game" hidden></div>
-<div id="msg" role="status"></div>
+<div id="msg" role="status"></div><button hidden id="cancelJoin" class="slim">İptal</button>
 <button id="testSound" class="slim">Sesi dene</button><details><summary>Nasıl oynanır?</summary><p>Her iki oyuncu için 1–11 arası bir deste kullanılır. İlk kartını yalnızca sen görürsün. Pas verene kadar kart çekebilirsin. 21’i aşarsan artık kart çekemezsin ve sıran geldiğinde pas vermelisin. Kart çekmek önceki pasları sıfırlar. Herkes arka arkaya pas verince eller açılır.</p><p>21’i geçmeyen en yüksek el kazanır. Eşitlikte veya herkes patlarsa puan verilmez. Puan = el toplamı × (1 + kart bonusları) × seri. Kazananın son kartı, tam 21’de tüm eli kutsanır. Aynı sayının bütün kopyaları güçlenir. Yeni kutsamalar kazandığın elin puanına hemen eklenir.</p><p>Host sekmeyi kapatırsa maç biter. Yalnızca güvendiğin kişilerle oyna.</p></details>
 </main>
 <script>
@@ -186,11 +186,13 @@ let peer,link,state,me,id,timer,guestName,seen,epoch=0;
 const clean=x=>typeof x==='string'?x.replace(/[<>&"'\u0000-\u001f]/g,'').trim().slice(0,18):'';
 const say=t=>$('msg').textContent=t;
 function leave(t=''){
+ $('cancelJoin').hidden=true;restoreLobby=retryGuest=null;
  $('game').innerHTML='';
  epoch++;guests.clear();clearTimeout(timer);const old=peer;peer=link=state=seen=null;old?.destroy();
  $('game').hidden=true;$('home').hidden=false;$('create').disabled=$('join').disabled=false;say(t)
 }
 function header(goal){
+ $('cancelJoin').hidden=true;
  $('home').hidden=true;$('game').hidden=false;
  $('game').innerHTML='<header><button class="slim" id="copy">ID · '+id+' ⧉</button><small>HEDEF '+goal+'</small><button class="slim" id="speaker" aria-label="Sesi dene"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M15 8q4 4 0 8M18 5q7 7 0 14"/></svg></button><button class="slim" id="exit">Ayrıl</button></header><div id="board"></div>';
  $('speaker').onclick=testSound;
@@ -526,7 +528,18 @@ function extendIce(p){
  servers.push({urls:'stun:stun.cloudflare.com:3478'});
  p.options.config={...config,iceServers:servers}
 }
-let retryGuest=null;
+let retryGuest=null,restoreLobby=null;
+function resumeLobby(){
+ if(document.hidden||!peer||me!==0||state?.phase!=='ready')return;
+ restoreLobby?.()
+}
+if(typeof window.addEventListener==='function'){
+ window.addEventListener('online',resumeLobby);
+ window.addEventListener('pageshow',resumeLobby);
+ document.addEventListener('visibilitychange',resumeLobby)
+}
+$('cancelJoin').onclick=()=>leave();
+
 async function connect(role){
  unlockAudio();
  guestName=clean($('nick').value);if(!guestName)return say('Oyuncu adını gir.');
@@ -535,7 +548,9 @@ async function connect(role){
  if(!/^[A-Z0-9]{6}$/.test(id))return say('6 karakterlik lobi ID’sini gir.');
  if(typeof navigator!=='undefined'&&!window.RTCPeerConnection)return say('WebRTC desteklenmiyor. Bağlantıyı doğrudan Safari veya Chrome’da aç.');
  const e=++epoch;
- $('create').disabled=$('join').disabled=true;say('Bağlanıyor…');
+ $('create').disabled=$('join').disabled=true;$('cancelJoin').hidden=false;
+ say('Oyun bağlantısı hazırlanıyor…');
+ if(typeof document.activeElement?.blur==='function')document.activeElement.blur();
  sound('score');
  try{if(!window.Peer)await loadPeer()}catch{if(e===epoch)leave('Bağlantı bileşeni yüklenemedi. Ağını kontrol et.');return}
  if(e!==epoch)return;
@@ -545,7 +560,20 @@ async function connect(role){
   if(epoch!==e)return;
   let p,settled=false,retries=0,reconnecting=false;
   attempts++;
+  say('Lobi servisine bağlanılıyor… '+(role?attempts+'/3':''));
+  let stage='Lobi servisi';
   const active=()=>epoch===e&&peer===p;
+  if(!role)restoreLobby=()=>{
+   if(!active()||!p)return;
+   if(p.destroyed){
+    if(!guests.size){peer=null;state=seen=null;open()}
+    else say('Lobi servisi kapandı. Yeni katılım için lobiyi tekrar aç.');
+   }else if(p.disconnected){
+    say('Lobi bağlantısı yenileniyor…');
+    try{p.reconnect()}catch{}
+    setTimeout(reconnect,3500)
+   }
+  };
   function failed(reason){
    if(!active()||settled||seen||state)return;
    settled=true;clearTimeout(timer);
@@ -586,14 +614,17 @@ async function connect(role){
     clearTimeout(timer);
     if(!role){lobby();return}
     if(link)return;
-    timer=setTimeout(()=>failed('Lobiye P2P bağlantısı kurulamadı. Wi-Fi ile mobil veri arasında geçiş yapmayı dene.'),attempts===1?15000:24000);
+    stage='Host yanıtı';
+    timer=setTimeout(()=>failed(stage+' zaman aşımı. Host oyunu açık tutsun. Farklı bir ağla tekrar dene.'),attempts===1?15000:24000);
     try{
      say('Lobi aranıyor… '+attempts+'/3');
      const c=p.connect(key,{reliable:true,serialization:'json'});
      attach(c,e);
+     c.on('open',()=>{stage='Masaya giriş'});
      c.on('iceStateChanged',ice=>{
       if(!active()||c!==link||seen||c.open)return;
-      if(ice==='checking')say('Host bulundu. Ağ bağlantısı deneniyor… '+attempts+'/3');
+      if(ice==='checking'){stage='P2P (ICE)';say('Ağ bağlantısı deneniyor… '+attempts+'/3')}
+      if(ice==='connected'||ice==='completed'){stage='Veri kanalı';say('Oyun kanalı açılıyor…')}
       if(ice==='failed')failed('Host bulundu ama ağlar arasında bağlantı kurulamadı (ICE).')
      })
     }catch{failed('Oyun bağlantısı başlatılamadı.')}
