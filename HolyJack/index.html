@@ -122,15 +122,15 @@ html,body,#game{overflow-x:clip}.hand .card{isolation:isolate}#game{overflow-y:v
 #testSound{margin-top:14px}#game:not([hidden])~#testSound{display:none}
 #speaker{padding:5px;width:34px;min-height:34px}#speaker svg{display:block;width:20px;margin:auto}
 @media(max-width:390px){header{gap:4px}header small{font-size:12px}.slim{padding:5px 7px;font-size:12px}}
-.card em.pip{font:normal clamp(11px,24cqw,20px)/1 Georgia,serif;color:#14251e;top:5%;left:8%}
+.card em.pip{font:normal clamp(16.5px,36cqw,30px)/1 Georgia,serif;color:#14251e;top:5%;left:8%}
 .card em.pip.red{color:#b52538}
-#logo .card em.pip{font-size:12px}
-.multi .opponent .card em.pip{display:block;font-size:clamp(7px,22cqw,13px);top:3%;left:5%}
+#logo .card em.pip{font-size:18px;top:0;left:5%}
+.multi .opponent .card em.pip{display:block;font-size:clamp(10.5px,33cqw,19.5px);top:0;left:3%}
 #formula{max-width:100%;overflow-wrap:anywhere}
 </style>
 <main>
 <div id="home">
-<div class="hero"><div><h1>Holy<i>Jack</i></h1><p>2–7 kişilik kart düellosu</p></div><div id="logo"><div class="card"><em class="pip red">♥&#xfe0e;</em>10<span>✦</span></div><div class="card"><em class="pip red">♦&#xfe0e;</em>11<span>✦</span></div></div>
+<div class="hero"><div><h1>Holy<i>Jack</i></h1><p>2–7 kişilik kart düellosu</p></div><div id="logo"><div class="card"><em class="pip red">♥&#xfe0e;</em>10<span>✦</span></div><div class="card"><em class="pip red">♦&#xfe0e;</em>J<span>✦</span></div></div>
 </div>
 <form id="setup">
 <label for="nick">Oyuncu adı</label><input id="nick" required maxlength="18" placeholder="Takma adın" autocomplete="nickname">
@@ -140,11 +140,12 @@ html,body,#game{overflow-x:clip}.hand .card{isolation:isolate}#game{overflow-y:v
 </form></div>
 <div id="game" hidden></div>
 <div id="msg" role="status"></div><button hidden id="cancelJoin" class="slim">İptal</button>
-<button id="testSound" class="slim">Sesi dene</button><details><summary>Nasıl oynanır?</summary><p>Her iki oyuncu için 1–11 arası bir deste kullanılır. İlk kartını yalnızca sen görürsün. Pas verene kadar kart çekebilirsin. 21’i aşarsan artık kart çekemezsin ve sıran geldiğinde pas vermelisin. Kart çekmek önceki pasları sıfırlar. Herkes arka arkaya pas verince eller açılır.</p><p>21’i geçmeyen en yüksek el kazanır. Eşitlikte veya herkes patlarsa puan verilmez. Her kartın değeri yalnızca kendi kutsamasıyla çarpılır. Örneğin 8 ve +1 kutsamalı 11, 8 + 22 = 30 puan verir. Galibiyet serisi bu toplamı çarpar. Kazananın son kartı, tam 21’de tüm eli kutsanır. Aynı sayının bütün kopyaları güçlenir. Yeni kutsamalar kazandığın elin puanına hemen eklenir.</p><p>Host sekmeyi kapatırsa maç biter. Yalnızca güvendiğin kişilerle oyna.</p></details>
+<button id="testSound" class="slim">Sesi dene</button><details><summary>Nasıl oynanır?</summary><p>Her iki oyuncu için 1–10 ve J kartlarından oluşan bir deste kullanılır. J 11 değerindedir. İlk kartını yalnızca sen görürsün. Pas verene kadar kart çekebilirsin. 21’i aşarsan artık kart çekemezsin ve sıran geldiğinde pas vermelisin. Kart çekmek önceki pasları sıfırlar. Herkes arka arkaya pas verince eller açılır.</p><p>21’i geçmeyen en yüksek el kazanır. Eşitlikte veya herkes patlarsa puan verilmez. Her kartın değeri yalnızca kendi kutsamasıyla çarpılır. Örneğin 8 ve +1 kutsamalı 11, 8 + 22 = 30 puan verir. Galibiyet serisi bu toplamı çarpar. Kazananın son kartı, tam 21’de tüm eli kutsanır. Aynı sayının bütün kopyaları güçlenir. Yeni kutsamalar kazandığın elin puanına hemen eklenir.</p><p>Host sekmeyi kapatırsa maç biter. Yalnızca güvendiğin kişilerle oyna.</p></details>
 </main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), sum=a=>a.reduce((x,y)=>x+y,0), numbers=Array.from({length:11},(_,i)=>i+1);
+const rank=n=>n===11?'J':n;
 function pip(n){
  const suit=(n-1)%4;
  return '<em aria-hidden="true" class="pip '+(suit===1||suit===2?'red':'')+'">'+['♠','♥','♦','♣'][suit]+'&#xfe0e;</em>'
@@ -417,12 +418,12 @@ function draw(v){
  function side(i){
   const h=v.hands[i],total=v.bust[i]?'Patladı':h.includes(0)?sum(h)+' + ?':sum(h);
   const win=r?.w===i,off=v.offline.includes(i),pts=v.score[i]-(win&&!repeated?r.gain:0);
-  const cards=h.map(n=>n?'<div class="card '+(v.bonus[n]?'bonus ':'')+(win&&r.blessed.includes(n)?'lit':'')+'">'+pip(n)+'<b>'+n+'</b><span>+'+v.bonus[n]+'×</span></div>':'<div class="card back">✧</div>').join('');
+  const cards=h.map(n=>n?'<div class="card '+(v.bonus[n]?'bonus ':'')+(win&&r.blessed.includes(n)?'lit':'')+'">'+pip(n)+'<b>'+rank(n)+'</b><span>+'+v.bonus[n]+'×</span></div>':'<div class="card back">✧</div>').join('');
   return '<section id="seat'+i+'" class="'+(i===me?'mine':'opponent')+(win?' winner':'')+(live&&i===v.turn?' turn':'')+(off?' offline':'')+'"><div class="row"><strong>'+(win?'★ ':'')+v.names[i]+'</strong>'+(v.runs[i]?'<small>×'+v.runs[i]+'</small>':'')+'<strong class="points" id="points'+i+'">'+pts+'</strong></div><progress id="bar'+i+'" max="'+v.goal+'" value="'+pts+'"></progress><div class="hand" style="--n:'+h.length+'">'+cards+'</div><b class="total '+(v.bust[i]?'out':'')+'">'+(off?'Ayrıldı':total)+'</b></section>'
  }
  const title=live?(mine?'Sıra sende':'Sıra · '+v.names[v.turn])+(v.passes?' · '+v.passes+'/'+(count-v.offline.length)+' pas':''):r.w===-1?(r.allBust?'Geçerli el yok':'Berabere'):v.names[r.w]+(v.phase==='done'?' maçı kazandı':' eli kazandı');
  const formula=r?.w>=0?'<div id="formula">'+scoreLine(r)+'</div>':'';
- const rail='<div class="rail">'+numbers.map(n=>'<div class="'+(v.bonus[n]?'active':'')+'">'+n+'<span>+'+v.bonus[n]+'×</span></div>').join('')+'</div>';
+ const rail='<div class="rail">'+numbers.map(n=>'<div class="'+(v.bonus[n]?'active':'')+'">'+rank(n)+'<span>+'+v.bonus[n]+'×</span></div>').join('')+'</div>';
  const actions=live?'<button class="gold" id="hit">Kart çek</button><button id="pass">Pas geç</button>':me?'':'<button class="gold" id="next">'+(v.phase==='done'?'Rövanş':'Sonraki el')+'</button>';
  const others=v.names.map((_,i)=>i).filter(i=>i!==me).map(side).join('');
  board.innerHTML='<div class="table '+(count>2?'multi':'')+'"><div class="railwrap">'+rail+'</div><div class="mat"><div class="others" style="--rows:'+Math.ceil((count-1)/2)+'">'+others+'</div><aside aria-live="polite"><h2>'+title+'</h2>'+formula+'</aside>'+side(me)+'<footer>'+actions+'</footer></div></div>';
