@@ -118,6 +118,7 @@ aside h2{overflow-wrap:anywhere}
  .multi .opponent .hand{padding-right:22px}
  #room{margin-top:0}#room ol{display:grid;grid-template-columns:1fr 1fr}
 }
+html,body,#game{overflow-x:clip}.hand .card{isolation:isolate}#game{overflow-y:visible}
 </style>
 <main>
 <div id="home">
@@ -144,7 +145,7 @@ function match(names,goal,rev=0){
 }
 function deckFor(n){return Array.from({length:Math.ceil(n/2)},()=>numbers).flat()}
 function deal(s){
- s.turn=s.round%s.names.length;s.round++;s.rev++;s.phase='play';s.passes=0;s.result=null;
+ s.turn=s.round%s.names.length;s.round++;s.rev++;s.phase='play';s.passes=0;s.result=null;s.event=null;
  s.deck=deckFor(s.names.length);
  for(let i=s.deck.length-1;i>0;i--){let j=random(i+1);[s.deck[i],s.deck[j]]=[s.deck[j],s.deck[i]]}
  s.hands=s.names.map(()=>[s.deck.pop(),s.deck.pop()])
@@ -156,10 +157,10 @@ function move(s,i,action,rev){
  if(s.rev!==rev||s.phase!=='play'||s.turn!==i||!['hit','pass'].includes(action))return false;
  if(action==='hit'){
   if(!s.deck.length||sum(s.hands[i])>21)return false;
-  s.hands[i].push(s.deck.pop());s.passes=0;s.rev++;
+  s.event={i,type:action,rev:s.rev+1};s.hands[i].push(s.deck.pop());s.passes=0;s.rev++;
   return true
  }
- s.rev++;s.passes++;
+ s.rev++;s.event={i,type:action,rev:s.rev};s.passes++;
  if(s.passes<s.names.length-s.offline.length){advance(s);return true}
  const totals=s.hands.map((h,k)=>s.offline.includes(k)||sum(h)>21?0:sum(h));
  const total=Math.max(...totals),w=total&&totals.indexOf(total)===totals.lastIndexOf(total)?totals.indexOf(total):-1;
@@ -192,22 +193,83 @@ function header(goal){
  $('exit').onclick=()=>leave();
  $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(id);say('ID kopyalandı.')}catch{say('Lobi ID · '+id)}}
 }
-let audio;
+let audio,master,paper;
 function unlockAudio(){
  try{
-  audio??=new (window.AudioContext||window.webkitAudioContext)();
-  audio.resume().catch(()=>{});
+  if(!audio||audio.state==='closed'){
+   audio=new (window.AudioContext||window.webkitAudioContext)();
+   master=audio.createDynamicsCompressor();master.connect(audio.destination);
+   paper=audio.createBuffer(1,Math.floor(audio.sampleRate*.32),audio.sampleRate);
+   const samples=paper.getChannelData(0);
+   for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1;
+  }
+  if(audio.state==='suspended'||audio.state==='interrupted')audio.resume().catch(()=>{})
  }catch{}
 }
-function tick(progress){
- if(audio?.state!=='running')return;
- const osc=audio.createOscillator(),gain=audio.createGain(),now=audio.currentTime;
- osc.frequency.setValueAtTime(740+progress*490,now);
- osc.frequency.exponentialRampToValueAtTime(540+progress*310,now+.06);
- gain.gain.setValueAtTime(.0001,now);
- gain.gain.exponentialRampToValueAtTime(.048,now+.005);
- gain.gain.exponentialRampToValueAtTime(.0001,now+.095);
- osc.connect(gain).connect(audio.destination);osc.start(now);osc.stop(now+.1);
+function ping(at,from,to,duration,level,kind='sine'){
+ const osc=audio.createOscillator(),gain=audio.createGain();
+ osc.type=kind;osc.frequency.setValueAtTime(from,at);
+ osc.frequency.exponentialRampToValueAtTime(to,at+duration);
+ gain.gain.setValueAtTime(.0001,at);
+ gain.gain.linearRampToValueAtTime(level,at+.005);
+ gain.gain.exponentialRampToValueAtTime(.0001,at+duration);
+ osc.connect(gain);gain.connect(master);osc.start(at);osc.stop(at+duration+.01)
+}
+function rustle(at,from,to,duration,level){
+ const src=audio.createBufferSource(),filter=audio.createBiquadFilter(),gain=audio.createGain();
+ src.buffer=paper;filter.type='bandpass';filter.Q.value=.85;
+ filter.frequency.setValueAtTime(from,at);
+ filter.frequency.exponentialRampToValueAtTime(to,at+duration);
+ gain.gain.setValueAtTime(.0001,at);
+ gain.gain.linearRampToValueAtTime(level,at+duration*.24);
+ gain.gain.exponentialRampToValueAtTime(.0001,at+duration);
+ src.connect(filter);filter.connect(gain);gain.connect(master);
+ src.start(at);src.stop(at+duration)
+}
+function sound(type,delay=0,p=0){
+ if(!audio||!master||!paper)return;
+ try{
+  if(audio.state!=='running')unlockAudio();
+  const t=audio.currentTime+delay+.01;
+  switch(type){
+   case 'turn':
+    ping(t,720,735,.22,.115);ping(t+.105,1060,1070,.36,.13);
+    ping(t+.105,2120,2140,.15,.025);break;
+   case 'hit':
+    rustle(t,1500,6300,.18,.27);rustle(t+.095,5600,900,.20,.24);
+    ping(t+.255,280,86,.105,.15,'triangle');rustle(t+.25,3100,600,.064,.21);break;
+   case 'pass':
+    ping(t,510,260,.09,.13,'triangle');rustle(t,1200,650,.055,.16);
+    ping(t+.078,305,155,.12,.15,'triangle');break;
+   case 'score':
+    ping(t,810+p*580,780+p*580,.2,.11);ping(t,1610+p*1160,1590+p*1160,.115,.038);break;
+  }
+ }catch{}
+}
+function tick(progress){sound('score',0,progress)}
+function feedback(v,last){
+ const event=v.event,play=v.phase==='play';
+ const action=event&&event.rev===v.rev&&last?.rev!==v.rev;
+ if(action){
+  sound(event.type);
+  if(event.type==='hit'){
+   const seat=$('seat'+event.i),card=seat?.querySelector?.('.hand .card:last-child');
+   if(card&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+    const rect=card.getBoundingClientRect();
+    const distance=window.innerWidth-rect.left+rect.width;
+    seat.style.zIndex='6';
+    const animation=card.animate([
+     {transform:'translate3d('+distance+'px,-15px,0) rotate(13deg)'},
+     {transform:'translate3d(-3px,0,0) rotate(-2deg)',offset:.83},
+     {transform:'translate3d(0,0,0) rotate(0)'}
+    ],{duration:330,easing:'cubic-bezier(.15,.64,.32,1)'});
+    animation.onfinish=()=>{seat.style.zIndex=''}
+   }
+  }
+ }
+ if(play&&v.turn===me&&(last?.phase!=='play'||last.turn!==me||last.round!==v.round)){
+  sound('turn',action&&event.type==='pass' ? .19 : 0)
+ }
 }
 function tally(v){
  const r=v.result,seat=$('seat'+r.w),to=$('points'+r.w),bar=$('bar'+r.w),next=$('next');
@@ -258,7 +320,7 @@ function tally(v){
 }
 function draw(v){
  if(!Array.isArray(v.names)||v.names.length>MAX||!v.names.every(n=>n===clean(n))||!Number.isSafeInteger(v.goal))throw Error();
- const repeated=seen?.rev===v.rev&&seen?.phase===v.phase;
+ const last=seen;const repeated=seen?.rev===v.rev&&seen?.phase===v.phase;
  seen=v;say('');header(v.goal);
  const board=$('board'),count=v.names.length;
  if(v.phase==='ready'){
@@ -278,6 +340,7 @@ function draw(v){
  const actions=live?'<button class="gold" id="hit">Kart çek</button><button id="pass">Pas geç</button>':me?'':'<button class="gold" id="next">'+(v.phase==='done'?'Rövanş':'Sonraki el')+'</button>';
  const others=v.names.map((_,i)=>i).filter(i=>i!==me).map(side).join('');
  board.innerHTML='<div class="table '+(count>2?'multi':'')+'"><div class="railwrap">'+rail+'</div><div class="mat"><div class="others" style="--rows:'+Math.ceil((count-1)/2)+'">'+others+'</div><aside aria-live="polite"><h2>'+title+'</h2>'+formula+'</aside>'+side(me)+'<footer>'+actions+'</footer></div></div>';
+ feedback(v,last);
  if(live){
   $('hit').disabled=!mine||v.bust[me]||!v.left;
   $('pass').disabled=!mine;
@@ -304,6 +367,7 @@ function lobby(){
  state=match(names,goalValue,(state?.rev||0)+1);broadcast()
 }
 function startHand(){
+ unlockAudio();
  if(!guests.size||state.phase==='play')return;
  const prev=[0,...guests.values()],names=prev.map(i=>state.names[i]);
  if(state.phase==='done')state=match(names,state.goal,state.rev);
@@ -360,6 +424,10 @@ function attach(c,e){
   }else if(move(state,guests.get(c),d.action,d.rev))broadcast()
  });
  if(host)setTimeout(()=>{if(active()&&!guests.has(c))c.close()},16000)
+}
+if(typeof document.addEventListener==='function'){
+ document.addEventListener('pointerdown',unlockAudio,{passive:true});
+ document.addEventListener('keydown',unlockAudio);
 }
 let goalValue;
 async function connect(role){
