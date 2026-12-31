@@ -70,10 +70,58 @@ footer button{flex:1}
 @media(max-width:540px){.table{--rail:56px;gap:9px}.rail{padding:2px 4px;font-size:12px}.rail div{gap:2px}.row{font-size:14px}.row small{font-size:12px}.points{font-size:17px}header small{font-size:14px}section{padding-inline:7px}footer button{padding:8px 3px;font-size:15px}.card{border-radius:6px}#logo .card em,#logo .card span{font-size:9px}}
 @media(max-height:680px){#home{padding-top:0}.hero{margin-bottom:10px}.hero p{display:none}form{padding:12px}input{margin-bottom:8px}hr{margin:14px 0}details{margin-top:12px}section{padding-block:6px}.hand{margin-top:5px}.total{font-size:15px;padding:2px 8px;margin-top:5px}aside{padding:6px 0}footer{margin-top:8px}.rail div{height:4.9dvh}}
 @media(orientation:landscape) and (max-height:520px){.table{grid-template-columns:64px 1fr;min-height:0;gap:10px}.mat{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mine{grid-area:1/2}aside,footer{margin:0;align-self:center}.hand{--w:20dvh}.mine .hand{--w:24dvh}.rail div{height:6dvh}.rail{font-size:11px;padding:2px 4px}footer button{padding:4px;font-size:13px}.row{font-size:12px}.points{font-size:14px}#home{max-width:620px}form{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px}label[for=target]{grid-area:1/2}#create{grid-column:1/3}hr{display:none}.hero{display:none}form>label:last-of-type{align-self:center}}
+#room{margin-top:4dvh;padding:14px}#room b{margin:0 0 6px;font-size:34px}
+#room ol{padding:0;list-style-position:inside;margin:12px auto;text-align:left}
+#room li{padding:clamp(4px,1dvh,10px) 8px;border-top:1px solid #ffffff20;overflow-wrap:anywhere}
+.summary{font-weight:700;color:#add2c6}
+.turn{border-color:#9be0c1}
+.winner{border-color:var(--gold);box-shadow:0 0 18px #fbc75d88;background:#325430}
+.winner .row strong:first-child{color:#ffdc88}
+.out{background:#ff967d}.offline{opacity:.52}
+aside h2{overflow-wrap:anywhere}
+.flying{background:#ffda77;color:#1b281d;box-shadow:2px 3px #081812;border:2px solid #081812;text-shadow:none;padding:2px 6px;border-radius:20px;font-size:clamp(16px,4vw,25px)}
+.multi .others{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.multi .opponent{padding:6px;min-width:0;container-type:inline-size}
+.multi .opponent .row{gap:3px;font-size:clamp(11px,8cqw,15px)}
+.multi .opponent .points,.multi .opponent small{font-size:inherit}
+.multi .opponent .hand{--w:min(24cqw,calc(19dvh / var(--rows)),66px);margin:5px 0 0;gap:2px}
+.multi .opponent .card{border-width:1px;border-radius:4px;box-shadow:1px 1px var(--ink);width:min(var(--w),calc((100% - (var(--n) - 1)*2px)/var(--n)))}
+.multi .opponent .card em{display:none}
+.multi .opponent .card b{font-size:56cqw;transform:translateY(-10%)}
+.multi .opponent .card span{font-size:clamp(6px,26cqw,12px);bottom:3%}
+.multi .opponent .back{font-size:14px}
+.multi .opponent progress{height:4px;margin-top:1px}
+.multi .opponent .total{min-width:28px;font-size:12px;line-height:1;padding:2px 5px;border-width:1px;margin-top:3px}
+.multi .mine .hand{--w:min(108px,13dvh,28cqw);margin:6px 0 0}
+.multi .mine{padding:8px}
+.multi aside{padding:9px 0}.multi footer{margin-top:9px}
+@media(max-height:760px){
+ .multi .opponent{padding:4px}.multi .opponent .hand{--w:min(25cqw,calc(16dvh / var(--rows)),58px);margin-top:3px}
+ .multi .opponent progress{display:none}.multi .opponent .total{font-size:10px;margin-top:2px}
+ .multi .mine .hand{--w:min(25cqw,11dvh)}
+ .multi .mine{padding:5px}.multi aside{padding:6px 0}.multi aside h2{font-size:14px}
+ .multi #formula{font-size:13px;margin:0}
+}
+@media(max-height:600px){
+ .multi .mine .hand{--w:min(23cqw,9dvh)}
+ .multi .opponent .hand{--w:min(23cqw,calc(14dvh / var(--rows)))}
+ .multi .others{gap:4px}.multi .opponent .row{font-size:10px}.multi .mine progress{display:none}
+}
+@media(orientation:landscape) and (max-height:520px){
+ .multi .mat{grid-template-columns:1.55fr 1fr;grid-template-rows:auto auto 1fr;align-items:center}
+ .multi .others{grid-row:1/4;grid-column:1;gap:5px}
+ .multi .mine{grid-column:2;grid-row:1}
+ .multi aside,.multi footer{grid-column:2;padding:0;margin:0}
+ .multi .opponent .hand{--w:min(24cqw,calc(19dvh / var(--rows)))}
+ .multi .mine .hand{--w:min(22cqw,19dvh)}
+ .multi .opponent .total{position:absolute;right:2px;bottom:2px;min-width:0}
+ .multi .opponent .hand{padding-right:22px}
+ #room{margin-top:0}#room ol{display:grid;grid-template-columns:1fr 1fr}
+}
 </style>
 <main>
 <div id="home">
-<div class="hero"><div><h1>Holy<i>Jack</i></h1><p>İki kişilik kart düellosu</p></div><div id="logo"><div class="card"><em>X</em>10<span>✦</span></div><div class="card"><em>XI</em>11<span>✦</span></div></div>
+<div class="hero"><div><h1>Holy<i>Jack</i></h1><p>2–7 kişilik kart düellosu</p></div><div id="logo"><div class="card"><em>X</em>10<span>✦</span></div><div class="card"><em>XI</em>11<span>✦</span></div></div>
 </div>
 <form id="setup">
 <label for="nick">Oyuncu adı</label><input id="nick" required maxlength="18" placeholder="Takma adın" autocomplete="nickname">
@@ -83,50 +131,59 @@ footer button{flex:1}
 </form></div>
 <div id="game" hidden></div>
 <div id="msg" role="status"></div>
-<details><summary>Nasıl oynanır?</summary><p>Ortak destede 1’den 11’e kadar her karttan bir tane var. İlk kartını sadece sen görürsün. Pas verene kadar kart çekebilirsin. Kart çekmek önceki pası sıfırlar. İki pas üst üste gelince eller açılır. 21’i aşan hemen kaybeder.</p><p>Kazananın puanı el toplamı × (1 + kartlardaki bonuslar) × galibiyet serisidir. Son kart +1 kutsama alır. Tam 21 ile kazanınca tüm el kutsanır. Bonuslar iki oyuncu için de geçerlidir. Beraberlikte seriler korunur. Hedefe ilk ulaşan kazanır.</p><p>Host sekmeyi kapatırsa maç biter. Yalnızca güvendiğin kişilerle oyna.</p></details>
+<details><summary>Nasıl oynanır?</summary><p>Her iki oyuncu için 1–11 arası bir deste kullanılır. İlk kartını yalnızca sen görürsün. Pas verene kadar kart çekebilirsin. 21’i aşarsan artık kart çekemezsin ve sıran geldiğinde pas vermelisin. Kart çekmek önceki pasları sıfırlar. Herkes arka arkaya pas verince eller açılır.</p><p>21’i geçmeyen en yüksek el kazanır. Eşitlikte veya herkes patlarsa puan verilmez. Puan = el toplamı × (1 + kart bonusları) × seri. Kazananın son kartı, tam 21’de tüm eli kutsanır. Aynı sayının bütün kopyaları güçlenir.</p><p>Host sekmeyi kapatırsa maç biter. Yalnızca güvendiğin kişilerle oyna.</p></details>
 </main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), sum=a=>a.reduce((x,y)=>x+y,0), numbers=Array.from({length:11},(_,i)=>i+1);
 const roman='- I II III IV V VI VII VIII IX X XI'.split(' ');
 function random(n){let a=new Uint32Array(1);do{crypto.getRandomValues(a)}while(a[0]>=4294967296-4294967296%n);return a[0]%n}
-function match(names,goal){return {names,goal,score:[0,0],runs:[0,0],bonus:Array(12).fill(0),round:0,rev:0,phase:'ready'}}
+const MAX=7;
+function match(names,goal,rev=0){
+ return {names,goal,rev,score:names.map(()=>0),runs:names.map(()=>0),bonus:Array(12).fill(0),phase:'ready',round:0,offline:[]}
+}
+function deckFor(n){return Array.from({length:Math.ceil(n/2)},()=>numbers).flat()}
 function deal(s){
- s.round++;s.rev++;s.turn=(s.round-1)%2;s.phase='play';s.pass=false;s.result=null;
- s.deck=numbers.slice();
- for(let i=10;i>0;i--){let j=random(i+1);[s.deck[i],s.deck[j]]=[s.deck[j],s.deck[i]]}
- s.hands=[[s.deck.pop(),s.deck.pop()],[s.deck.pop(),s.deck.pop()]]
+ s.turn=s.round%s.names.length;s.round++;s.rev++;s.phase='play';s.passes=0;s.result=null;
+ s.deck=deckFor(s.names.length);
+ for(let i=s.deck.length-1;i>0;i--){let j=random(i+1);[s.deck[i],s.deck[j]]=[s.deck[j],s.deck[i]]}
+ s.hands=s.names.map(()=>[s.deck.pop(),s.deck.pop()])
+}
+function advance(s){
+ do{s.turn=(s.turn+1)%s.names.length}while(s.offline.includes(s.turn))
 }
 function move(s,i,action,rev){
  if(s.rev!==rev||s.phase!=='play'||s.turn!==i||!['hit','pass'].includes(action))return false;
- let h=s.hands[i],other=1-i;
- if(action==='hit'){if(!s.deck.length)return false;h.push(s.deck.pop())}
- s.rev++;let bust=sum(h)>21;
- if(!bust&&!(action==='pass'&&s.pass)){s.pass=action==='pass';if(s.pass)s.turn=other;return true}
- const a=sum(h),b=sum(s.hands[other]),w=bust?other:a===b?-1:a>b?i:other;
- s.phase='end';s.result={w,bust};
+ if(action==='hit'){
+  if(!s.deck.length||sum(s.hands[i])>21)return false;
+  s.hands[i].push(s.deck.pop());s.passes=0;s.rev++;
+  return true
+ }
+ s.rev++;s.passes++;
+ if(s.passes<s.names.length-s.offline.length){advance(s);return true}
+ const totals=s.hands.map((h,k)=>s.offline.includes(k)||sum(h)>21?0:sum(h));
+ const total=Math.max(...totals),w=total&&totals.indexOf(total)===totals.lastIndexOf(total)?totals.indexOf(total):-1;
+ s.phase='end';s.result={w,allBust:total===0};
  if(w>=0){
- let cards=s.hands[w],total=sum(cards),mult=1+sum(cards.map(x=>s.bonus[x])),run=++s.runs[w],gain=total*mult*run;
- s.runs[1-w]=0;s.score[w]+=gain;
- let blessed=total===21?cards.slice():cards.slice(-1);
- Object.assign(s.result,{total,mult,run,gain,blessed});
- for(let c of blessed)s.bonus[c]++;
- if(s.score[w]>=s.goal)s.phase='done'
+  const cards=s.hands[w],mult=1+sum(cards.map(x=>s.bonus[x])),run=s.runs[w]+1,gain=total*mult*run;
+  s.runs.fill(0);s.runs[w]=run;s.score[w]+=gain;
+  const blessed=total===21?cards.slice():cards.slice(-1);
+  Object.assign(s.result,{total,mult,run,gain,blessed});
+  for(const n of blessed)s.bonus[n]++;
+  if(s.score[w]>=s.goal)s.phase='done'
  }
  return true
 }
 function view(s,i){
  const {deck=[],hands=[],...v}=s;
- return {...v,left:deck.length,hands:hands.map((h,k)=>h.map((n,j)=>s.phase==='play'&&k!==i&&!j?0:n))}
+ return {...v,seat:i,left:deck.length,bust:hands.map(h=>sum(h)>21),hands:hands.map((h,k)=>h.map((n,j)=>s.phase==='play'&&k!==i&&!j?0:n))}
 }
-</script>
-<script>
 let peer,link,state,me,id,timer,guestName,seen,epoch=0;
 const clean=x=>typeof x==='string'?x.replace(/[<>&"'\u0000-\u001f]/g,'').trim().slice(0,18):'';
 const say=t=>$('msg').textContent=t;
 function leave(t=''){
  $('game').innerHTML='';
- epoch++;clearTimeout(timer);const old=peer;peer=link=state=seen=null;old?.destroy();
+ epoch++;guests.clear();clearTimeout(timer);const old=peer;peer=link=state=seen=null;old?.destroy();
  $('game').hidden=true;$('home').hidden=false;$('create').disabled=$('join').disabled=false;say(t)
 }
 function header(goal){
@@ -153,93 +210,156 @@ function tick(progress){
  osc.connect(gain).connect(audio.destination);osc.start(now);osc.stop(now+.1);
 }
 function tally(v){
- const r=v.result, count=r.mult*r.run;
- const from=$('formula'),to=$('points'+r.w),bar=$('bar'+r.w),next=$('next');
+ const r=v.result,seat=$('seat'+r.w),to=$('points'+r.w),bar=$('bar'+r.w),next=$('next');
+ const cards=seat.querySelectorAll('.card'),values=v.hands[r.w],factor=r.mult*r.run;
  const finish=v.score[r.w],base=finish-r.gain;
- if(!from?.getBoundingClientRect||!Number.isSafeInteger(count)||count<1)return;
+ let pts=base;
  if(next)next.disabled=true;
  const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
- const duration=Math.min(5200,Math.log(1+count)*760);
- const flight=reduce?0:Math.min(400,duration*.55);
- const start=performance.now()+130;
- let sent=0,landed=0,lastSound=-100;
+ const events=[];
+ // Keep each card's total visible even when the multiplier grows large.
+ const repeats=factor<=4?factor:1;
+ values.forEach((value,i)=>{
+  for(let n=0;n<repeats;n++)events.push({i,amount:value*factor/repeats})
+ });
+ const start=performance.now()+220;
+ let delay=0,launched=0,landed=0;
+ for(const [k,event] of events.entries()){
+  const speed=1/(1+k*.16);
+  event.time=delay;
+  event.flight=reduce?0:300+220*speed;
+  delay+=(events[k+1]?.i===event.i?310:600)*speed
+ }
  function frame(now){
-  if(seen!==v||!to.isConnected)return;
-  const elapsed=now-start;
-  // Quadratic easing makes successive arrivals closer together.
-  const due=t=>t<0?0:t>=duration?count:Math.floor((count-1)*Math.pow(t/duration,2))+1;
-  const launched=due(elapsed);
-  if(launched>sent&&!reduce){
-   const a=from.getBoundingClientRect(),b=to.getBoundingClientRect();
-   const x=a.left+a.width/2,y=a.top+a.height/2;
-   const dx=b.left+b.width/2-x,dy=b.top+b.height/2-y;
-   const chip=document.createElement('span');
-   chip.className='flying';chip.textContent='+'+(launched-sent)*r.total;
-   chip.style.left=x+'px';chip.style.top=y+'px';
-   $('board').append(chip);
-   chip.animate([{transform:'scale(.85)'},{transform:'translate('+dx*.45+'px,'+(dy*.5-32)+'px) scale(1.15)'},{transform:'translate('+dx+'px,'+dy+'px) scale(.7)',opacity:.5}],{duration:flight,easing:'ease-in'}).onfinish=()=>chip.remove();
+  if(v!==seen||!to.isConnected)return;
+  const time=now-start;
+  while(launched<events.length&&time>=events[launched].time){
+   const {i,amount,flight}=events[launched++],card=cards[i];
+   const a=card.getBoundingClientRect(),b=to.getBoundingClientRect();
+   const x=a.left+a.width/2,y=a.top+a.height*.46,dx=b.left+b.width/2-x,dy=b.top+b.height/2-y;
+   if(!reduce){
+    card.animate([{transform:'translateY(0)'},{transform:'translateY(-5px)',background:'#ffe094',boxShadow:'0 0 16px #ffc44d'},{transform:'translateY(0)'}],{duration:flight});
+    const chip=document.createElement('span');
+    chip.className='flying';chip.textContent='+'+amount;
+    chip.style.left=x+'px';chip.style.top=y+'px';
+    $('board').append(chip);
+    chip.animate([{transform:'scale(.64)',opacity:.75},{transform:'translateY(-22px) scale(1.16)',offset:.37},{transform:'translate('+dx+'px,'+dy+'px) scale(.7)'}],{duration:flight,easing:'ease-in-out'}).onfinish=()=>chip.remove()
+   }
   }
-  sent=launched;
-  const hits=due(elapsed-flight);
-  if(hits>landed){
-   landed=hits;to.textContent=base+landed*r.total;bar.value=base+landed*r.total;
-   if(now-lastSound>45){tick(landed/count);lastSound=now}
-   if(!reduce)to.animate([{transform:'scale(1.28)',color:'#fff'},{transform:'scale(1)'}],{duration:150});
+  while(landed<events.length&&time>=events[landed].time+events[landed].flight){
+   pts+=events[landed++].amount;to.textContent=pts;bar.value=pts;
+   tick(landed/events.length);
+   if(!reduce)to.animate([{transform:'scale(1.32)',color:'#fff'},{transform:'scale(1)'}],{duration:200})
   }
-  if(landed<count)requestAnimationFrame(frame);
-  else if(next)next.disabled=false;
+  if(landed<events.length)requestAnimationFrame(frame);
+  else if(next)next.disabled=false
  }
  requestAnimationFrame(frame)
 }
-
-function draw(v){ if(!Array.isArray(v.names)||!v.names.every(n=>n===clean(n))||!Number.isSafeInteger(v.goal))throw Error();
+function draw(v){
+ if(!Array.isArray(v.names)||v.names.length>MAX||!v.names.every(n=>n===clean(n))||!Number.isSafeInteger(v.goal))throw Error();
+ const repeated=seen?.rev===v.rev&&seen?.phase===v.phase;
  seen=v;say('');header(v.goal);
- let board=$('board'),name=i=>clean(v.names[i])+(i===me?' (sen)':'');
+ const board=$('board'),count=v.names.length;
  if(v.phase==='ready'){
- board.innerHTML='<article id="room"><small>LOBİ ID</small><b>'+id+'</b><p>'+name(0)+' · '+name(1)+'</p>'+(me?'Host maçı başlatacak.':'<button id="next" class="gold">Maçı başlat</button>')+'</article>'
- }else{
- let live=v.phase==='play',r=v.result,mine=v.turn===me;
- function side(i){
-  const h=v.hands[i],total=h.includes(0)?sum(h)+' + ?':sum(h);
-  const pts=v.score[i]-(r?.w===i?r.gain:0);
-  const cards=h.map(n=>n?'<div class="card '+(v.bonus[n]?'bonus ':'')+(r?.blessed?.includes(n)?'lit':'')+'"><em>'+roman[n]+'</em><b>'+n+'</b><span>+'+v.bonus[n]+'×</span></div>':'<div class="card back">✧</div>').join('');
-  return '<section class="'+(i===me?'mine':'opponent')+'"><div class="row"><strong>'+clean(v.names[i])+'</strong>'+(v.runs[i]?'<small>Seri ×'+v.runs[i]+'</small>':'')+'<strong class="points" id="points'+i+'">'+pts+'</strong></div><progress id="bar'+i+'" max="'+v.goal+'" value="'+pts+'"></progress><div class="hand" style="--n:'+h.length+'">'+cards+'</div><b class="total">'+total+'</b></section>'
+  board.innerHTML='<article id="room"><b>'+id+'</b><div class="summary">'+count+' / 7 oyuncu · '+deckFor(count).length+' kart</div><ol>'+v.names.map((name,i)=>'<li>'+name+(i===0?' ★':'')+(i===me?' (sen)':'')+'</li>').join('')+'</ol>'+(me?'Host bekleniyor…':'<button id="next" class="gold" '+(count<2?'disabled':'')+'>Maçı başlat</button>')+'</article>';
+  if(!me)$('next').onclick=startHand;return
  }
- const title=live?(mine?'Sıra sende':'Rakibin sırası')+(v.pass?' · Pas':''):r.w===-1?'Berabere':(v.phase==='done'?'Maçı ':'Eli ')+(r.w===me?'kazandın':'kaybettin');
+ const live=v.phase==='play',r=v.result,mine=v.turn===me;
+ function side(i){
+  const h=v.hands[i],total=v.bust[i]?'Patladı':h.includes(0)?sum(h)+' + ?':sum(h);
+  const win=r?.w===i,off=v.offline.includes(i),pts=v.score[i]-(win&&!repeated?r.gain:0);
+  const cards=h.map(n=>n?'<div class="card '+(v.bonus[n]?'bonus ':'')+(win&&r.blessed.includes(n)?'lit':'')+'"><em>'+roman[n]+'</em><b>'+n+'</b><span>+'+v.bonus[n]+'×</span></div>':'<div class="card back">✧</div>').join('');
+  return '<section id="seat'+i+'" class="'+(i===me?'mine':'opponent')+(win?' winner':'')+(live&&i===v.turn?' turn':'')+(off?' offline':'')+'"><div class="row"><strong>'+(win?'★ ':'')+v.names[i]+'</strong>'+(v.runs[i]?'<small>×'+v.runs[i]+'</small>':'')+'<strong class="points" id="points'+i+'">'+pts+'</strong></div><progress id="bar'+i+'" max="'+v.goal+'" value="'+pts+'"></progress><div class="hand" style="--n:'+h.length+'">'+cards+'</div><b class="total '+(v.bust[i]?'out':'')+'">'+(off?'Ayrıldı':total)+'</b></section>'
+ }
+ const title=live?(mine?'Sıra sende':'Sıra · '+v.names[v.turn])+(v.passes?' · '+v.passes+'/'+(count-v.offline.length)+' pas':''):r.w===-1?(r.allBust?'Herkes patladı':'Berabere'):v.names[r.w]+(v.phase==='done'?' maçı kazandı':' eli kazandı');
  const formula=r?.w>=0?'<div id="formula">'+r.total+' × '+r.mult+' × '+r.run+' = +'+r.gain+'</div>':'';
  const rail='<div class="rail">'+numbers.map(n=>'<div class="'+(v.bonus[n]?'active':'')+'">'+n+'<span>+'+v.bonus[n]+'×</span></div>').join('')+'</div>';
  const actions=live?'<button class="gold" id="hit">Kart çek</button><button id="pass">Pas geç</button>':me?'':'<button class="gold" id="next">'+(v.phase==='done'?'Rövanş':'Sonraki el')+'</button>';
- board.innerHTML='<div class="table">'+rail+'<div class="mat">'+side(1-me)+'<aside aria-live="polite"><h2>'+title+'</h2>'+formula+'</aside>'+side(me)+'<footer>'+actions+'</footer></div></div>';
- if(r?.w>=0)tally(v);
-
- if(live)for(const a of ['hit','pass']){
- $(a).disabled=!mine||(a==='hit'&&!v.left);
- $(a).onclick=()=>{if(me){$('hit').disabled=$('pass').disabled=true;send({action:a,rev:v.rev})}else if(move(state,0,a,v.rev))sync()}
+ const others=v.names.map((_,i)=>i).filter(i=>i!==me).map(side).join('');
+ board.innerHTML='<div class="table '+(count>2?'multi':'')+'"><div class="railwrap">'+rail+'</div><div class="mat"><div class="others" style="--rows:'+Math.ceil((count-1)/2)+'">'+others+'</div><aside aria-live="polite"><h2>'+title+'</h2>'+formula+'</aside>'+side(me)+'<footer>'+actions+'</footer></div></div>';
+ if(live){
+  $('hit').disabled=!mine||v.bust[me]||!v.left;
+  $('pass').disabled=!mine;
+  for(const a of ['hit','pass'])$(a).onclick=()=>{
+   unlockAudio();
+   if(me){
+    $('hit').disabled=$('pass').disabled=true;
+    if(link?.open)link.send({action:a,rev:v.rev});else leave('Bağlantı kesildi.')
+   }else if(move(state,0,a,v.rev))broadcast()
+  }
+ }else{
+  if(!me)$('next').onclick=startHand;
+  if(r.w>=0&&!repeated)tally(v)
  }
- }
- if(!me)$('next')?.addEventListener('click',()=>{
- if(state.phase==='done'){let rev=state.rev;state=match(state.names,state.goal);state.rev=rev}
- deal(state);sync()
- })
 }
-function send(x){if(link?.open)link.send(x);else leave('Bağlantı kesildi.')}
-function sync(){draw(view(state,0));send({game:view(state,1)})}
+const guests=new Map();
+function broadcast(){
+ draw(view(state,0));
+ for(const [c,i] of guests)if(c.open)c.send({game:view(state,i)})
+}
+function lobby(){
+ const names=[guestName];
+ for(const c of guests.keys()){guests.set(c,names.length);names.push(c.playerName)}
+ state=match(names,goalValue,(state?.rev||0)+1);broadcast()
+}
+function startHand(){
+ if(!guests.size||state.phase==='play')return;
+ const prev=[0,...guests.values()],names=prev.map(i=>state.names[i]);
+ if(state.phase==='done')state=match(names,state.goal,state.rev);
+ else{
+  state.names=names;
+  for(const key of ['score','runs'])state[key]=prev.map(i=>state[key][i]);
+  state.offline=[]
+ }
+ let seat=1;for(const c of guests.keys())guests.set(c,seat++);
+ deal(state);broadcast()
+}
+function depart(c){
+ const i=guests.get(c);if(i===undefined)return;
+ guests.delete(c);
+ if(!guests.size||state.phase==='ready')return lobby();
+ state.offline.push(i);
+ if(state.phase==='play'){
+  state.rev++;state.passes=0;
+  if(state.turn===i)advance(state)
+ }
+ broadcast()
+}
 function attach(c,e){
- if(link||e!==epoch){c.on('open',()=>c.send({full:true}));setTimeout(()=>c.close(),1200);return}
- link=c;const active=()=>epoch===e&&c===link;
- const lost=()=>{if(active())leave('Bağlantı kesildi. Yeni bir lobi oluşturabilirsin.')};
+ const host=me===0;
+ if(!host)link=c;
+ let closed=false;
+ const active=()=>epoch===e&&!closed;
+ const lost=()=>{
+  if(!active())return;
+  closed=true;
+  if(host)depart(c);else leave('Host bağlantısı kesildi.')
+ };
  c.on('close',lost);c.on('error',lost);
- c.on('open',()=>{if(active()&&me)send({hello:guestName})});
+ c.on('open',()=>{if(active()&&!host)c.send({hello:guestName})});
  c.on('data',d=>{
- if(!active()||!d)return;
- if(me){
- if(d.full)return leave('Lobi dolu.');
- if(d.game){clearTimeout(timer);try{if(/[<>&]/.test(JSON.stringify(d.game)))throw Error();draw(d.game)}catch{leave('Geçersiz oyun verisi.')}}
- }else if(!state&&clean(d.hello)){
- state=match([guestName,clean(d.hello)],goalValue);sync()
- }else if(state&&move(state,1,d.action,d.rev))sync()
+  if(!active()||!d)return;
+  if(!host){
+   if(d.reject)return leave(d.reject);
+   if(d.game){
+    clearTimeout(timer);
+    try{
+     if(/[<>&]/.test(JSON.stringify(d.game))||!Number.isInteger(d.game.seat)||d.game.seat<1||d.game.seat>=d.game.names.length)throw Error();
+     me=d.game.seat;draw(d.game)
+    }catch{leave('Geçersiz oyun verisi.')}
+   }
+  }else if(!guests.has(c)){
+   let name=clean(d.hello);if(!name)return;
+   if(state.phase!=='ready'||guests.size>=MAX-1){
+    c.send({reject:state.phase!=='ready'?'Maç başladı.':'Lobi dolu.'});closed=true;setTimeout(()=>c.close(),1500);return
+   }
+   let label=name,k=2;
+   while(state.names.includes(label))label=name.slice(0,15)+' '+k++;
+   c.playerName=label;guests.set(c,0);lobby()
+  }else if(move(state,guests.get(c),d.action,d.rev))broadcast()
  });
- if(!me)setTimeout(()=>{if(active()&&!state){link=null;c.close()}},16000)
+ if(host)setTimeout(()=>{if(active()&&!guests.has(c))c.close()},16000)
 }
 let goalValue;
 async function connect(role){
@@ -254,15 +374,15 @@ async function connect(role){
  try{
  if(!window.Peer)await new Promise((ok,no)=>{let script=document.createElement('script');script.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js';script.onload=ok;script.onerror=no;document.head.append(script)});
  if(e!==epoch)return;
- const key='holyjack-tr-v2-'+id;
+ const key='holyjack-tr-v3-'+id;
  const p=peer=me?new Peer({secure:true}):new Peer(key,{secure:true});
- p.on('error',err=>{if(e===epoch&&!link?.open)leave(err.type==='peer-unavailable'?'Lobi bulunamadı. ID’yi kontrol et.':'Bağlantı kurulamadı. Tekrar dene.')});
- p.on('disconnected',()=>{if(e===epoch&&!link?.open)leave('Lobi servisiyle bağlantı kesildi.')});
+ p.on('error',err=>{if(e===epoch&&!link?.open&&(!state||err.type==='unavailable-id'))leave(err.type==='peer-unavailable'?'Lobi bulunamadı. ID’yi kontrol et.':'Bağlantı kurulamadı. Tekrar dene.')});
+ p.on('disconnected',()=>{if(e===epoch&&!link?.open&&!guests.size)leave('Lobi servisiyle bağlantı kesildi.')});
  p.on('connection',c=>{if(me||epoch!==e)c.close();else attach(c,e)});
  p.on('open',()=>{
  if(e!==epoch||link)return;
  if(me)attach(p.connect(key,{reliable:true,serialization:'json'}),e);
- else{clearTimeout(timer);say('');header(goalValue);$('board').innerHTML='<article id="room"><small>LOBİ ID</small><b>'+id+'</b><p>ID’yi arkadaşına gönder.</p>Rakip bekleniyor…</article>'}
+ else{clearTimeout(timer);lobby()}
  })
  }catch{if(e===epoch)leave('PeerJS yüklenemedi. İnternet bağlantını kontrol et.')}
 }
