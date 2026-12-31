@@ -658,7 +658,8 @@ function attach(c,e){
   if(host)depart(c);else if(!seen)retryGuest('Oyun kanalı açılamadı. Ağını değiştirip tekrar dene.');else leave('Host bağlantısı kesildi.')
  };
  c.on('close',lost);c.on('error',lost);
- c.on('open',()=>{if(active()&&!host){say('Oyun kanalı açık. Host bekleniyor…');c.send({hello:guestName})}});
+ const greet=()=>{if(active()&&!host){say('Oyun kanalı açık. Host bekleniyor…');c.send({hello:guestName})}};
+
  c.on('data',d=>{
   if(!active()||!d)return;
   if(!host){
@@ -685,6 +686,7 @@ function attach(c,e){
    c.playerName=label;guests.set(c,0);lobby()
   }else if(move(state,guests.get(c),d.action,d.rev))broadcast()
  });
+ if(c.open)greet();else c.on('open',greet);
  if(host)setTimeout(()=>{if(active()&&!guests.has(c))c.close()},40000)
 }
 if(typeof document.addEventListener==='function'){
@@ -712,14 +714,10 @@ function loadPeer(){
  }).finally(()=>{loading=null});
  return loading
 }
-function extendIce(p){
- const config=p.options?.config;
- if(!config)return;
- p.options.config={...config,iceServers:[
-  {urls:'stun:stun.l.google.com:19302'},
-  {urls:'stun:stun.cloudflare.com:3478'},
-  {urls:'stun:stun1.l.google.com:19302'}
- ]}
+function directConfig(attempt){
+ const cloud='stun:stun.cloudflare.com:3478',google='stun:stun.l.google.com:19302';
+ const urls=attempt===2?[cloud]:attempt===3?[google,'stun:stun1.l.google.com:19302']:[cloud,google];
+ return {iceServers:urls.map(urls=>({urls})),sdpSemantics:'unified-plan'}
 }
 let retryGuest=null,restoreLobby=null;
 function resumeLobby(){
@@ -749,13 +747,52 @@ async function connect(role){
  try{if(!window.Peer)await loadPeer()}catch{if(e===epoch)leave('Bağlantı bileşeni yüklenemedi. Ağını kontrol et.');return}
  if(e!==epoch)return;
  const prefix='holyjack-tr-v4-',key=prefix+id;
- let attempts=0;
+ let attempts=0,localStun=false,remoteStun=false;
  function open(){
   if(epoch!==e)return;
   let p,settled=false,retries=0,reconnecting=false;
   attempts++;
   say('Lobi servisine bağlanılıyor… '+(role?attempts+'/3':''));
-  let stage='Lobi servisi';
+  let stage='Lobi servisi',outgoing,reverse;
+  const dual=role&&!viaFriend&&attempts>1;
+  function diagnosis(){
+   if(stage!=='P2P (ICE)')return stage+' zaman aşımı. Lobi ID’sini kontrol et.';
+   if(!localStun)return 'Bu cihazda STUN üzerinden dış adres bulunamadı. Başka bir ağ dene.';
+   if(!remoteStun)return 'Masanın dış ağ adresi alınamadı. Masa sahibi başka bir ağ deneyebilir.';
+   return 'İki dış adres de bulundu ama doğrudan bağlantı kurulamadı. Biriniz ağ değiştirmeyi deneyin.'
+  }
+  function monitor(c){
+   const pc=c.peerConnection;
+   pc?.addEventListener?.('icecandidate',ev=>{if(ev.candidate?.type==='srflx')localStun=true});
+   const inspect=()=>{if(pc?.getStats)pc.getStats().then(stats=>stats.forEach(r=>{
+    if(r.candidateType!=='srflx')return;
+    if(r.type==='local-candidate')localStun=true;
+    if(r.type==='remote-candidate')remoteStun=true
+   })).catch(()=>{})};
+   pc?.addEventListener?.('icegatheringstatechange',inspect);
+   c.on('iceStateChanged',ice=>{
+    if(!active()||seen||c.open||link?.open)return;
+    if(ice==='checking'){
+     stage='P2P (ICE)';inspect();
+     say((dual?'İki yönde bağlantı deneniyor… ':'Ağ bağlantısı deneniyor… ')+attempts+'/3')
+    }
+    if(ice==='connected'||ice==='completed'){stage='Veri kanalı';say('Oyun kanalı açılıyor…')}
+    if(ice==='failed'&&!dual)failed(diagnosis())
+   });
+   if(dual){
+    c.on('open',()=>{
+     if(!active()||link||seen){c.close();return}
+     stage='Masaya giriş';
+     attach(c,e);
+     const other=c===outgoing?reverse:outgoing;
+     other?.close()
+    });
+    c.on('error',()=>{})
+   }else{
+    c.on('open',()=>{stage='Masaya giriş'});
+    if(viaFriend)joinFriend(c,e);else attach(c,e)
+   }
+  }
   const active=()=>epoch===e&&peer===p;
   if(!role)restoreLobby=()=>{
    if(!active()||!p)return;
@@ -790,8 +827,7 @@ async function connect(role){
   }
   retryGuest=failed;
   try{
-   invite='P'+freshCode();p=peer=new Peer(role?prefix+invite:key,{secure:true});
-   try{extendIce(p)}catch{}
+   invite='P'+freshCode();p=peer=new Peer(role?prefix+invite:key,{secure:true,config:directConfig(attempts)});
    timer=setTimeout(()=>failed('Lobi servisine ulaşılamadı.'),15500);
    p.on('error',err=>{
     if(!active())return;
@@ -800,7 +836,24 @@ async function connect(role){
     failed(err.type==='unavailable-id'?'ID kullanımda. Yeni lobi oluştur.':'Bağlantı kurulamadı. Başka bir ağla tekrar dene.')
    });
    p.on('disconnected',reconnect);
-   p.on('connection',c=>{if(!active())c.close();else if(role)acceptFriend(c,e);else attach(c,e)});
+   p.on('connection',c=>{
+    if(!active())return c.close();
+    if(role){
+     if(c.peer===key&&c.metadata?.reply){
+      if(!dual||link||reverse||c.metadata.reply!==outgoing?.connectionId)return c.close();
+      reverse=c;monitor(c);return
+     }
+     return acceptFriend(c,e)
+    }
+    attach(c,e);
+    if(c.metadata?.reverse===true&&state?.phase==='ready'&&guests.size<MAX-1&&
+       c.peer?.startsWith(prefix)&&/^P[A-Z0-9]{6}$/.test(c.peer.slice(prefix.length))){
+     try{
+      const back=p.connect(c.peer,{reliable:true,serialization:'json',metadata:{reply:c.connectionId}});
+      if(back)attach(back,e)
+     }catch{}
+    }
+   });
    p.on('open',()=>{
     if(!active())return;
     retries=0;
@@ -809,18 +862,11 @@ async function connect(role){
     if(!role){lobby();return}
     if(link)return;
     stage='Host yanıtı';
-    timer=setTimeout(()=>failed(stage+' zaman aşımı. Lobideki bir arkadaşından davet kodu iste.'),attempts===1?15000:24000);
+    timer=setTimeout(()=>failed(diagnosis()),attempts===1?11000:18000);
     try{
      say('Lobi aranıyor… '+attempts+'/3');
-     const c=p.connect(key,{reliable:true,serialization:'json'});
-     if(viaFriend)joinFriend(c,e);else attach(c,e);
-     c.on('open',()=>{stage='Masaya giriş'});
-     c.on('iceStateChanged',ice=>{
-      if(!active()||(!viaFriend&&c!==link)||seen||c.open)return;
-      if(ice==='checking'){stage='P2P (ICE)';say('Ağ bağlantısı deneniyor… '+attempts+'/3')}
-      if(ice==='connected'||ice==='completed'){stage='Veri kanalı';say('Oyun kanalı açılıyor…')}
-      if(ice==='failed')failed('Ağlar bağlanamadı. Lobideki bir arkadaşından davet kodu iste.')
-     })
+     outgoing=p.connect(key,{reliable:true,serialization:'json',metadata:{reverse:!!dual}});
+     monitor(outgoing)
     }catch{failed('Oyun bağlantısı başlatılamadı.')}
    })
   }catch{leave('Bu tarayıcı WebRTC bağlantısını başlatamadı.')}
