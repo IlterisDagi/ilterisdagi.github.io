@@ -1,30 +1,89 @@
 <!doctype html>
-<html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#105344"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>HolyJack · Kart Düellosu</title>
 <style>
-*{box-sizing:border-box}body{margin:0;color:#fff4d9;background:radial-gradient(ellipse at 50% 30%,#154c40,#092822 60%,#041612);min-height:100svh;font:16px system-ui;text-align:center}body:before{content:"";position:fixed;inset:10px;border:1px solid #e8c67a38;pointer-events:none}
-main{width:min(94%,820px);margin:auto;padding:28px 8px}header,.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-small,label,summary{font-size:12px;letter-spacing:1.6px;color:#e3c88a;font-weight:650}h1,h2,b{font-family:Georgia,serif;margin:0}h1{font-size:clamp(48px,11vw,92px);letter-spacing:-3px;font-weight:400}h1 i{color:#f3cb7c}h2{font-size:26px}p{color:#bed4c9;line-height:1.55;margin:10px 0 22px}
-form,article{max-width:430px;margin:auto;padding:24px;border:1px solid #ebd19452;border-radius:18px;background:#041e19ab;box-shadow:0 15px 50px #001c1640}form{text-align:left}input,button{padding:14px;border:1px solid #e6ca844f;border-radius:9px;color:inherit;background:#06231e;font:600 16px system-ui;min-width:0}input{width:100%;margin:7px 0 18px}button,summary{cursor:pointer}button:hover{border-color:#ffe6a5;filter:brightness(1.12)}button:disabled{opacity:.5;cursor:default}.gold{background:linear-gradient(120deg,#ffe6ac,#e4b45c);color:#292210}form button{width:100%}hr{border:0;border-top:1px solid #ffffff24;margin:21px 0}#code{text-transform:uppercase;letter-spacing:4px;margin:0;flex:1}#join{width:auto}details{margin:22px auto;max-width:470px}summary{letter-spacing:.5px}#msg{color:#ffd697}strong{color:#ffdc91}#logo{display:flex;justify-content:center;margin:40px 0 22px}
-.card{display:inline-grid;place-items:center;position:relative;background:linear-gradient(130deg,#fff6d8,#dcc49a);color:#20382c;border:3px solid #fbe4ae;outline:1px solid #95733d;outline-offset:-7px;border-radius:8px;width:clamp(43px,11vw,90px);aspect-ratio:.69;box-shadow:0 6px 12px #00181166;font: bold clamp(22px,6vw,46px) Georgia;animation:deal .28s ease-out}
-.card em,.card span{position:absolute;font:600 clamp(10px,2vw,14px) Georgia}.card em{top:8%;left:18%}.card span{bottom:8%;color:#925016}.back{background:repeating-linear-gradient(45deg,#133a34 0 4px,#224b40 4px 6px);color:#f1ce83}.lit{box-shadow:0 0 18px #f4c96899}.hand{display:flex;gap:6px;justify-content:center;margin:14px 0}.hand .card{min-width:0;flex-shrink:1}#logo .card{width:76px;font-size:35px;transform:rotate(-13deg)}#logo .card+div{transform:rotate(12deg);margin-left:-9px;top:-6px}
-@keyframes deal{from{opacity:.4;translate:0 -8px}}section{margin:16px auto;max-width:610px}progress{width:100%;height:7px;accent-color:#e4bd70}aside{background:#031c18a6;border-block:1px solid #ebd19445;padding:14px;margin:15px 0}aside h2{margin:5px 0}footer button{min-width:135px;margin:4px}.deck{display:flex;justify-content:center;gap:4px;margin:16px 0}.deck div{border:1px solid #d6bd793d;border-radius:5px;width:42px;padding:5px 0;font-size:13px}.deck small{display:block;letter-spacing:0}.used{opacity:.42}#room{margin-top:8vh}#room b{display:block;font-size:40px;letter-spacing:5px;margin:20px auto}button.slim{font-size:13px;padding:8px 12px}
+@import url('https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;700;800;900&display=swap');
+*{box-sizing:border-box}
+:root{--ink:#071712;--gold:#ffcf69;--paper:#fff6de;--line:2.5px solid var(--ink);--shadow:3px 4px 0 var(--ink);background:#105344;color:var(--paper);font:16px Rubik,system-ui,sans-serif}
+body{margin:0;overscroll-behavior:none;min-height:100vh;min-height:100dvh;background:#105344}
+main{width:min(100%,1080px);margin:auto;text-align:center;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+h1,h2,p{margin:0}h1{font-size:clamp(39px,10vw,62px);font-weight:900;letter-spacing:-.05em;line-height:1}i{color:var(--gold);font-style:normal}
+#home,details,article{max-width:460px;margin:auto}
+#home{padding-top:clamp(4px,6dvh,72px);text-align:left}
+.hero,header,.row,.rail div{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.hero{margin:0 6px clamp(14px,4dvh,34px)}
+.hero p{margin-top:7px;font-size:15px}
+#logo{display:flex;transform:rotate(-13deg);margin-right:5px}
+#logo .card{width:clamp(40px,10vw,58px);font-size:23px}
+#logo .card+div{margin-left:-13px;transform:rotate(25deg);top:4px}
+form,article,.rail,section{background:#092f29;border:var(--line);border-radius:14px;box-shadow:var(--shadow)}
+form,article{padding:clamp(14px,2.7dvh,24px)}
+label,small,summary{font-size:14px;font-weight:700}
+button,input{font:700 16px Rubik,system-ui,sans-serif;min-height:44px;padding:10px 12px;border:var(--line);border-radius:10px;background:var(--paper);color:var(--ink);min-width:0}
+input{display:block;width:100%;margin:5px 0 clamp(10px,2dvh,18px);background:#fffaf0}
+button,summary{cursor:pointer}
+button{box-shadow:var(--shadow);font-weight:800;transition:transform .1s}
+button:hover:enabled{filter:brightness(1.06)}
+button:active:enabled{transform:translate(2px,3px);box-shadow:none}
+button:disabled{opacity:.52;cursor:default}
+.gold,.total{background:var(--gold);color:var(--ink)}
+#create{width:100%}hr{border:0;border-top:2px solid #ffffff26;margin:clamp(15px,3dvh,24px) 0}
+#code{flex:1;margin:0;text-transform:uppercase;letter-spacing:.12em}
+details{margin-top:18px}details p{margin:10px 0;text-align:left;line-height:1.45}
+#msg:not(:empty){margin:12px auto;color:var(--gold)}
+#game:not([hidden])~details{display:none}
+header{max-width:760px;margin:auto;height:42px}
+header small{color:var(--gold);font-size:16px}
+.slim{font-size:14px;min-height:36px;padding:6px 10px;box-shadow:2px 3px var(--ink)}
+#room{margin-top:15dvh}#room b{display:block;letter-spacing:.08em;font-size:42px;margin:18px auto;color:var(--gold)}
+#room p{margin:16px 0;overflow-wrap:anywhere}
+.table{--rail:92px;display:grid;grid-template-columns:var(--rail) minmax(0,1fr) var(--rail);align-items:center;min-height:calc(100dvh - 86px);gap:14px;padding-block:10px}
+.rail{padding:4px 8px;font-variant-numeric:tabular-nums}
+.rail div{height:clamp(26px,5.4dvh,48px);font-weight:800}
+.rail div+div{border-top:1px solid #ffffff22}
+.rail span{color:#aac9be;font-size:.86em;font-weight:600}
+.rail .active span{color:var(--gold);font-weight:800}
+.mat{width:min(100%,650px);margin:auto;min-width:0;container-type:inline-size}
+section{padding:clamp(8px,1.8dvh,18px);position:relative}
+section .row{font-weight:700;white-space:nowrap}
+.row strong:first-child{overflow:hidden;text-overflow:ellipsis}
+.row small,.points{color:var(--gold)}
+.points{font-size:21px;font-variant-numeric:tabular-nums}
+progress{display:block;width:100%;height:7px;accent-color:var(--gold);margin:4px 0 0}
+.hand{display:flex;justify-content:center;gap:5px;margin:clamp(6px,1.6dvh,16px) auto 0;--w:min(90px,13dvh,24cqw)}
+.mine .hand{--w:min(108px,15.6dvh,28.8cqw)}
+.card{position:relative;display:grid;place-items:center;aspect-ratio:.71;width:var(--w);flex:none;background:var(--paper);color:var(--ink);border:var(--line);box-shadow:2px 3px var(--ink);border-radius:9px;font-weight:900;font-size:calc(var(--w)*.49);line-height:1}
+.hand .card{width:min(var(--w),calc((100% - (var(--n) - 1)*5px)/var(--n)));container-type:inline-size}
+.card em,.card span{position:absolute;font:bold clamp(9px,20cqw,17px) Rubik,system-ui;white-space:nowrap}
+.card em{top:5%;left:10%}.card span{bottom:5%;color:#526457}
+.card b{font-size:52cqw}
+.bonus span{color:#904600}.lit{background:var(--gold)}
+.back{background:repeating-linear-gradient(45deg,#155947 0 5px,#1c694f 5px 9px);color:var(--gold)}
+.total{display:inline-block;min-width:44px;padding:4px 10px;border:var(--line);border-radius:20px;font-size:18px;margin-top:8px}
+aside{padding:clamp(9px,2dvh,22px) 0}
+aside h2{font-size:clamp(16px,2.6dvh,24px);font-weight:900}
+#formula{display:inline-block;color:var(--gold);font-weight:800;margin-top:3px}
+footer{display:flex;gap:10px;margin-top:clamp(10px,2dvh,20px)}
+footer button{flex:1}
+.flying{position:fixed;pointer-events:none;color:#ffdf88;font:900 26px Rubik,system-ui;text-shadow:0 2px 4px #000;z-index:5;translate:-50% -50%}
+@media(max-width:850px){.table{grid-template-columns:var(--rail) minmax(0,1fr);--rail:74px}.rail{font-size:14px}}
+@media(max-width:540px){.table{--rail:56px;gap:9px}.rail{padding:2px 4px;font-size:12px}.rail div{gap:2px}.row{font-size:14px}.row small{font-size:12px}.points{font-size:17px}header small{font-size:14px}section{padding-inline:7px}footer button{padding:8px 3px;font-size:15px}.card{border-radius:6px}#logo .card em,#logo .card span{font-size:9px}}
+@media(max-height:680px){#home{padding-top:0}.hero{margin-bottom:10px}.hero p{display:none}form{padding:12px}input{margin-bottom:8px}hr{margin:14px 0}details{margin-top:12px}section{padding-block:6px}.hand{margin-top:5px}.total{font-size:15px;padding:2px 8px;margin-top:5px}aside{padding:6px 0}footer{margin-top:8px}.rail div{height:4.9dvh}}
+@media(orientation:landscape) and (max-height:520px){.table{grid-template-columns:64px 1fr;min-height:0;gap:10px}.mat{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mine{grid-area:1/2}aside,footer{margin:0;align-self:center}.hand{--w:20dvh}.mine .hand{--w:24dvh}.rail div{height:6dvh}.rail{font-size:11px;padding:2px 4px}footer button{padding:4px;font-size:13px}.row{font-size:12px}.points{font-size:14px}#home{max-width:620px}form{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px}label[for=target]{grid-area:1/2}#create{grid-column:1/3}hr{display:none}.hero{display:none}form>label:last-of-type{align-self:center}}
 </style>
 <main>
 <div id="home">
-<div id="logo"><div class="card"><em>X</em>10<span>✦</span></div><div class="card"><em>XI</em>11<span>✦</span></div></div>
-<small>✦  1'E 1 KART DÜELLOSU</small>
-<h1>Holy<i>Jack</i></h1>
-<p>21’e yaklaş. Kartlarını kutsa. Serini koru.</p>
+<div class="hero"><div><h1>Holy<i>Jack</i></h1><p>İki kişilik kart düellosu</p></div><div id="logo"><div class="card"><em>X</em>10<span>✦</span></div><div class="card"><em>XI</em>11<span>✦</span></div></div>
+</div>
 <form id="setup">
-<label for="nick">OYUNCU ADI</label><input id="nick" required maxlength="18" placeholder="Takma adın" autocomplete="nickname">
-<label for="target">HEDEF PUAN · YENİ LOBİ</label><input type="number" id="target" min="1" max="9999999" required value="700">
+<label for="nick">Oyuncu adı</label><input id="nick" required maxlength="18" placeholder="Takma adın" autocomplete="nickname">
+<label for="target">Hedef puan</label><input type="number" id="target" min="1" max="9999999" required value="700">
 <button class="gold" id="create">Lobi oluştur</button><hr>
-<label for="code">LOBİ ID</label><div class="row" style="margin-top:7px"><input id="code" maxlength="6" placeholder="ABC123" autocomplete="off"><button type="button" id="join">Katıl →</button></div>
+<label for="code">Lobi ID</label><div class="row" style="margin-top:7px"><input id="code" maxlength="6" placeholder="ABC123" autocomplete="off"><button type="button" id="join">Katıl →</button></div>
 </form></div>
 <div id="game" hidden></div>
 <div id="msg" role="status"></div>
-<details><summary>Nasıl oynanır?</summary><p>Ortak destede 1’den 11’e kadar her karttan bir tane var. İlk kartını sadece sen görürsün. Sırayla kart çek veya pas geç. Rakibin kart çekerse tekrar karar verebilirsin. İki pas üst üste gelince eller açılır. 21’i aşan hemen kaybeder.</p><p>Kazananın puanı el toplamı × (1 + kartlardaki bonuslar) × galibiyet serisidir. Son kart +1 kutsama alır. Tam 21 ile kazanınca tüm el kutsanır. Bonuslar iki oyuncu için de geçerlidir. Beraberlikte seriler korunur. Hedefe ilk ulaşan kazanır.</p><p>Host sekmeyi kapatırsa maç biter. Yalnızca güvendiğin kişilerle oyna.</p></details>
+<details><summary>Nasıl oynanır?</summary><p>Ortak destede 1’den 11’e kadar her karttan bir tane var. İlk kartını sadece sen görürsün. Pas verene kadar kart çekebilirsin. Kart çekmek önceki pası sıfırlar. İki pas üst üste gelince eller açılır. 21’i aşan hemen kaybeder.</p><p>Kazananın puanı el toplamı × (1 + kartlardaki bonuslar) × galibiyet serisidir. Son kart +1 kutsama alır. Tam 21 ile kazanınca tüm el kutsanır. Bonuslar iki oyuncu için de geçerlidir. Beraberlikte seriler korunur. Hedefe ilk ulaşan kazanır.</p><p>Host sekmeyi kapatırsa maç biter. Yalnızca güvendiğin kişilerle oyna.</p></details>
 </main>
 <script>
 'use strict';
@@ -43,7 +102,7 @@ function move(s,i,action,rev){
  let h=s.hands[i],other=1-i;
  if(action==='hit'){if(!s.deck.length)return false;h.push(s.deck.pop())}
  s.rev++;let bust=sum(h)>21;
- if(!bust&&!(action==='pass'&&s.pass)){s.pass=action==='pass';s.turn=other;return true}
+ if(!bust&&!(action==='pass'&&s.pass)){s.pass=action==='pass';if(s.pass)s.turn=other;return true}
  const a=sum(h),b=sum(s.hands[other]),w=bust?other:a===b?-1:a>b?i:other;
  s.phase='end';s.result={w,bust};
  if(w>=0){
@@ -66,6 +125,7 @@ let peer,link,state,me,id,timer,guestName,seen,epoch=0;
 const clean=x=>typeof x==='string'?x.replace(/[<>&"'\u0000-\u001f]/g,'').trim().slice(0,18):'';
 const say=t=>$('msg').textContent=t;
 function leave(t=''){
+ $('game').innerHTML='';
  epoch++;clearTimeout(timer);const old=peer;peer=link=state=seen=null;old?.destroy();
  $('game').hidden=true;$('home').hidden=false;$('create').disabled=$('join').disabled=false;say(t)
 }
@@ -75,6 +135,63 @@ function header(goal){
  $('exit').onclick=()=>leave();
  $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(id);say('ID kopyalandı.')}catch{say('Lobi ID · '+id)}}
 }
+let audio;
+function unlockAudio(){
+ try{
+  audio??=new (window.AudioContext||window.webkitAudioContext)();
+  audio.resume().catch(()=>{});
+ }catch{}
+}
+function tick(progress){
+ if(audio?.state!=='running')return;
+ const osc=audio.createOscillator(),gain=audio.createGain(),now=audio.currentTime;
+ osc.frequency.setValueAtTime(740+progress*490,now);
+ osc.frequency.exponentialRampToValueAtTime(540+progress*310,now+.06);
+ gain.gain.setValueAtTime(.0001,now);
+ gain.gain.exponentialRampToValueAtTime(.048,now+.005);
+ gain.gain.exponentialRampToValueAtTime(.0001,now+.095);
+ osc.connect(gain).connect(audio.destination);osc.start(now);osc.stop(now+.1);
+}
+function tally(v){
+ const r=v.result, count=r.mult*r.run;
+ const from=$('formula'),to=$('points'+r.w),bar=$('bar'+r.w),next=$('next');
+ const finish=v.score[r.w],base=finish-r.gain;
+ if(!from?.getBoundingClientRect||!Number.isSafeInteger(count)||count<1)return;
+ if(next)next.disabled=true;
+ const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const duration=Math.min(5200,Math.log(1+count)*760);
+ const flight=reduce?0:Math.min(400,duration*.55);
+ const start=performance.now()+130;
+ let sent=0,landed=0,lastSound=-100;
+ function frame(now){
+  if(seen!==v||!to.isConnected)return;
+  const elapsed=now-start;
+  // Quadratic easing makes successive arrivals closer together.
+  const due=t=>t<0?0:t>=duration?count:Math.floor((count-1)*Math.pow(t/duration,2))+1;
+  const launched=due(elapsed);
+  if(launched>sent&&!reduce){
+   const a=from.getBoundingClientRect(),b=to.getBoundingClientRect();
+   const x=a.left+a.width/2,y=a.top+a.height/2;
+   const dx=b.left+b.width/2-x,dy=b.top+b.height/2-y;
+   const chip=document.createElement('span');
+   chip.className='flying';chip.textContent='+'+(launched-sent)*r.total;
+   chip.style.left=x+'px';chip.style.top=y+'px';
+   $('board').append(chip);
+   chip.animate([{transform:'scale(.85)'},{transform:'translate('+dx*.45+'px,'+(dy*.5-32)+'px) scale(1.15)'},{transform:'translate('+dx+'px,'+dy+'px) scale(.7)',opacity:.5}],{duration:flight,easing:'ease-in'}).onfinish=()=>chip.remove();
+  }
+  sent=launched;
+  const hits=due(elapsed-flight);
+  if(hits>landed){
+   landed=hits;to.textContent=base+landed*r.total;bar.value=base+landed*r.total;
+   if(now-lastSound>45){tick(landed/count);lastSound=now}
+   if(!reduce)to.animate([{transform:'scale(1.28)',color:'#fff'},{transform:'scale(1)'}],{duration:150});
+  }
+  if(landed<count)requestAnimationFrame(frame);
+  else if(next)next.disabled=false;
+ }
+ requestAnimationFrame(frame)
+}
+
 function draw(v){ if(!Array.isArray(v.names)||!v.names.every(n=>n===clean(n))||!Number.isSafeInteger(v.goal))throw Error();
  seen=v;say('');header(v.goal);
  let board=$('board'),name=i=>clean(v.names[i])+(i===me?' (sen)':'');
@@ -83,14 +200,20 @@ function draw(v){ if(!Array.isArray(v.names)||!v.names.every(n=>n===clean(n))||!
  }else{
  let live=v.phase==='play',r=v.result,mine=v.turn===me;
  function side(i){
- let h=v.hands[i],total=h.includes(0)?sum(h)+' + ?':sum(h);
- return '<section><div class="row"><strong>'+name(i)+'</strong><small>SERİ '+v.runs[i]+'</small><strong>'+v.score[i]+' / '+v.goal+'</strong></div><progress max="'+v.goal+'" value="'+v.score[i]+'"></progress><div class="hand">'+h.map((n,j)=>n?'<div class="card '+(r?.blessed?.includes(n)?'lit':'')+'"><em>'+roman[n]+'</em>'+n+'<span>'+(v.bonus[n]?'+'+v.bonus[n]+'×':live&&!j?'◆':'✦')+'</span></div>':'<div class="card back">✧</div>').join('')+'</div><small>EL · '+total+'</small></section>'
+  const h=v.hands[i],total=h.includes(0)?sum(h)+' + ?':sum(h);
+  const pts=v.score[i]-(r?.w===i?r.gain:0);
+  const cards=h.map(n=>n?'<div class="card '+(v.bonus[n]?'bonus ':'')+(r?.blessed?.includes(n)?'lit':'')+'"><em>'+roman[n]+'</em><b>'+n+'</b><span>+'+v.bonus[n]+'×</span></div>':'<div class="card back">✧</div>').join('');
+  return '<section class="'+(i===me?'mine':'opponent')+'"><div class="row"><strong>'+clean(v.names[i])+'</strong>'+(v.runs[i]?'<small>Seri ×'+v.runs[i]+'</small>':'')+'<strong class="points" id="points'+i+'">'+pts+'</strong></div><progress id="bar'+i+'" max="'+v.goal+'" value="'+pts+'"></progress><div class="hand" style="--n:'+h.length+'">'+cards+'</div><b class="total">'+total+'</b></section>'
  }
- let title=live?(mine?'Sıra sende':'Rakibin sırası'):r.w===-1?'Berabere':(v.phase==='done'?'Maçı ':'Eli ')+(r.w===me?'kazandın':'kaybettin');
- let info=live?(v.pass?'Son hamle pas. Bir pas daha eli bitirir.':'Destede '+v.left+' kart var.'):r.w===-1?'Seriler korundu.':(r.bust?'21 aşıldı · ':'')+(r.total===21?'HOLY JACK · ':'')+r.total+' × '+r.mult+' × '+r.run+' = <strong>+'+r.gain+'</strong> · Kutsanan '+r.blessed.join(', ');
- board.innerHTML=side(1-me)+'<aside aria-live="polite"><small>HOLYJACK · EL '+v.round+'</small><h2>'+title+'</h2>'+info+'</aside>'+side(me)+'<footer>'+(live?'<button class="gold" id="hit">Kart çek</button><button id="pass">Pas geç</button>':me?'Host bekleniyor…':'<button class="gold" id="next">'+(v.phase==='done'?'Rövanş':'Sonraki el')+'</button>')+'</footer><div class="deck">'+numbers.map(n=>'<div class="'+(v.hands.flat().includes(n)?'used':'')+'">'+n+'<small>+'+v.bonus[n]+'×</small></div>').join('')+'</div><small>ORTAK DESTE · KUTSAMALAR</small>';
+ const title=live?(mine?'Sıra sende':'Rakibin sırası')+(v.pass?' · Pas':''):r.w===-1?'Berabere':(v.phase==='done'?'Maçı ':'Eli ')+(r.w===me?'kazandın':'kaybettin');
+ const formula=r?.w>=0?'<div id="formula">'+r.total+' × '+r.mult+' × '+r.run+' = +'+r.gain+'</div>':'';
+ const rail='<div class="rail">'+numbers.map(n=>'<div class="'+(v.bonus[n]?'active':'')+'">'+n+'<span>+'+v.bonus[n]+'×</span></div>').join('')+'</div>';
+ const actions=live?'<button class="gold" id="hit">Kart çek</button><button id="pass">Pas geç</button>':me?'':'<button class="gold" id="next">'+(v.phase==='done'?'Rövanş':'Sonraki el')+'</button>';
+ board.innerHTML='<div class="table">'+rail+'<div class="mat">'+side(1-me)+'<aside aria-live="polite"><h2>'+title+'</h2>'+formula+'</aside>'+side(me)+'<footer>'+actions+'</footer></div></div>';
+ if(r?.w>=0)tally(v);
+
  if(live)for(const a of ['hit','pass']){
- $(a).disabled=!mine;
+ $(a).disabled=!mine||(a==='hit'&&!v.left);
  $(a).onclick=()=>{if(me){$('hit').disabled=$('pass').disabled=true;send({action:a,rev:v.rev})}else if(move(state,0,a,v.rev))sync()}
  }
  }
@@ -120,6 +243,7 @@ function attach(c,e){
 }
 let goalValue;
 async function connect(role){
+ unlockAudio();
  guestName=clean($('nick').value);if(!guestName)return say('Oyuncu adını gir.');
  goalValue=Number($('target').value);me=role;
  id=me?$('code').value.trim().toUpperCase():Array.from({length:6},()=> 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[random(32)]).join('');
@@ -130,7 +254,7 @@ async function connect(role){
  try{
  if(!window.Peer)await new Promise((ok,no)=>{let script=document.createElement('script');script.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js';script.onload=ok;script.onerror=no;document.head.append(script)});
  if(e!==epoch)return;
- const key='holyjack-tr-v1-'+id;
+ const key='holyjack-tr-v2-'+id;
  const p=peer=me?new Peer({secure:true}):new Peer(key,{secure:true});
  p.on('error',err=>{if(e===epoch&&!link?.open)leave(err.type==='peer-unavailable'?'Lobi bulunamadı. ID’yi kontrol et.':'Bağlantı kurulamadı. Tekrar dene.')});
  p.on('disconnected',()=>{if(e===epoch&&!link?.open)leave('Lobi servisiyle bağlantı kesildi.')});
