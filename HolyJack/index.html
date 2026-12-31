@@ -119,6 +119,9 @@ aside h2{overflow-wrap:anywhere}
  #room{margin-top:0}#room ol{display:grid;grid-template-columns:1fr 1fr}
 }
 html,body,#game{overflow-x:clip}.hand .card{isolation:isolate}#game{overflow-y:visible}
+#testSound{margin-top:14px}#game:not([hidden])~#testSound{display:none}
+#speaker{padding:5px;width:34px;min-height:34px}#speaker svg{display:block;width:20px;margin:auto}
+@media(max-width:390px){header{gap:4px}header small{font-size:12px}.slim{padding:5px 7px;font-size:12px}}
 </style>
 <main>
 <div id="home">
@@ -132,7 +135,7 @@ html,body,#game{overflow-x:clip}.hand .card{isolation:isolate}#game{overflow-y:v
 </form></div>
 <div id="game" hidden></div>
 <div id="msg" role="status"></div>
-<details><summary>Nasıl oynanır?</summary><p>Her iki oyuncu için 1–11 arası bir deste kullanılır. İlk kartını yalnızca sen görürsün. Pas verene kadar kart çekebilirsin. 21’i aşarsan artık kart çekemezsin ve sıran geldiğinde pas vermelisin. Kart çekmek önceki pasları sıfırlar. Herkes arka arkaya pas verince eller açılır.</p><p>21’i geçmeyen en yüksek el kazanır. Eşitlikte veya herkes patlarsa puan verilmez. Puan = el toplamı × (1 + kart bonusları) × seri. Kazananın son kartı, tam 21’de tüm eli kutsanır. Aynı sayının bütün kopyaları güçlenir.</p><p>Host sekmeyi kapatırsa maç biter. Yalnızca güvendiğin kişilerle oyna.</p></details>
+<button id="testSound" class="slim">Sesi dene</button><details><summary>Nasıl oynanır?</summary><p>Her iki oyuncu için 1–11 arası bir deste kullanılır. İlk kartını yalnızca sen görürsün. Pas verene kadar kart çekebilirsin. 21’i aşarsan artık kart çekemezsin ve sıran geldiğinde pas vermelisin. Kart çekmek önceki pasları sıfırlar. Herkes arka arkaya pas verince eller açılır.</p><p>21’i geçmeyen en yüksek el kazanır. Eşitlikte veya herkes patlarsa puan verilmez. Puan = el toplamı × (1 + kart bonusları) × seri. Kazananın son kartı, tam 21’de tüm eli kutsanır. Aynı sayının bütün kopyaları güçlenir. Yeni kutsamalar kazandığın elin puanına hemen eklenir.</p><p>Host sekmeyi kapatırsa maç biter. Yalnızca güvendiğin kişilerle oyna.</p></details>
 </main>
 <script>
 'use strict';
@@ -166,18 +169,18 @@ function move(s,i,action,rev){
  const total=Math.max(...totals),w=total&&totals.indexOf(total)===totals.lastIndexOf(total)?totals.indexOf(total):-1;
  s.phase='end';s.result={w,allBust:total===0};
  if(w>=0){
-  const cards=s.hands[w],mult=1+sum(cards.map(x=>s.bonus[x])),run=s.runs[w]+1,gain=total*mult*run;
-  s.runs.fill(0);s.runs[w]=run;s.score[w]+=gain;
-  const blessed=total===21?cards.slice():cards.slice(-1);
-  Object.assign(s.result,{total,mult,run,gain,blessed});
+  const cards=s.hands[w],blessed=total===21?cards.slice():cards.slice(-1);
   for(const n of blessed)s.bonus[n]++;
+  const mult=1+sum(cards.map(x=>s.bonus[x])),run=s.runs[w]+1,gain=total*mult*run;
+  s.runs.fill(0);s.runs[w]=run;s.score[w]+=gain;
+  Object.assign(s.result,{total,mult,run,gain,blessed});
   if(s.score[w]>=s.goal)s.phase='done'
  }
  return true
 }
 function view(s,i){
  const {deck=[],hands=[],...v}=s;
- return {...v,seat:i,left:deck.length,bust:hands.map(h=>sum(h)>21),hands:hands.map((h,k)=>h.map((n,j)=>s.phase==='play'&&k!==i&&!j?0:n))}
+ return {...v,seat:i,left:deck.length,bust:hands.map((h,k)=>k===i&&sum(h)>21),hands:hands.map((h,k)=>h.map((n,j)=>s.phase==='play'&&k!==i&&!j?0:n))}
 }
 let peer,link,state,me,id,timer,guestName,seen,epoch=0;
 const clean=x=>typeof x==='string'?x.replace(/[<>&"'\u0000-\u001f]/g,'').trim().slice(0,18):'';
@@ -189,12 +192,70 @@ function leave(t=''){
 }
 function header(goal){
  $('home').hidden=true;$('game').hidden=false;
- $('game').innerHTML='<header><button class="slim" id="copy">ID · '+id+' ⧉</button><small>HEDEF '+goal+'</small><button class="slim" id="exit">Ayrıl</button></header><div id="board"></div>';
+ $('game').innerHTML='<header><button class="slim" id="copy">ID · '+id+' ⧉</button><small>HEDEF '+goal+'</small><button class="slim" id="speaker" aria-label="Sesi dene"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M15 8q4 4 0 8M18 5q7 7 0 14"/></svg></button><button class="slim" id="exit">Ayrıl</button></header><div id="board"></div>';
+ $('speaker').onclick=testSound;
  $('exit').onclick=()=>leave();
  $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(id);say('ID kopyalandı.')}catch{say('Lobi ID · '+id)}}
 }
+let mobileFx=false;
+const clips=new Map();
+function makeClip(kind){
+ const rate=24000,n=Math.floor(rate*.48),buf=new ArrayBuffer(44+n*2),v=new DataView(buf);
+ const tag=(i,s)=>[...s].forEach((c,j)=>v.setUint8(i+j,c.charCodeAt(0)));
+ tag(0,'RIFF');v.setUint32(4,36+n*2,true);tag(8,'WAVEfmt ');v.setUint32(16,16,true);
+ v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);
+ v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);
+ tag(36,'data');v.setUint32(40,n*2,true);
+ const tone=(t,f,d)=>t<0?0:Math.sin(2*Math.PI*f*t)*Math.min(1,t*400)*Math.exp(-t*d);
+ let prev=0;
+ for(let j=0;j<n;j++){
+  const t=j/rate,noise=Math.random()*2-1;
+  let y=0;
+  if(kind==='turn')y=.34*tone(t,735,17)+.4*tone(t-.11,1070,15);
+  if(kind==='pass')y=.45*tone(t,430,34)+.45*tone(t-.085,260,32);
+  if(kind==='score')y=.36*tone(t,1070,24)+.14*tone(t,2160,32);
+  if(kind==='hit')y=.14*(noise-prev)*Math.sin(Math.PI*Math.min(1,t/.26))**2+.55*tone(t-.25,240,40);
+  prev=noise;v.setInt16(44+2*j,Math.round(y*30000),true)
+ }
+ return URL.createObjectURL(new Blob([buf],{type:'audio/wav'}))
+}
+function primeMobile(){
+ if(typeof navigator==='undefined')return;
+ try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
+ if(clips.size||!window.Audio||!navigator.maxTouchPoints)return;
+ try{
+  for(const name of ['turn','pass','hit','score']){
+   const el=new Audio(makeClip(name));el.preload='auto';el.setAttribute('playsinline','');
+   clips.set(name,el)
+  }
+  mobileFx=true;
+ }catch{clips.clear()}
+}
+function testSound(){
+ unlockAudio();
+ if(clips.size)mobileFx=true;
+ sound('turn')
+}
+function playClip(type,delay,p){
+ const el=clips.get(type);
+ if(!mobileFx||!el)return false;
+ const e=epoch;
+ const run=()=>{
+  if(e!==epoch)return;
+  const fallback=()=>{mobileFx=false;sound(type,0,p)};
+  try{
+   el.currentTime=0;
+   el.playbackRate=type==='score'?1+p*.22:1;
+   const played=el.play();if(played)played.catch(err=>{if(err.name!=='AbortError')fallback()})
+  }catch{fallback()}
+ };
+ if(delay)setTimeout(run,delay*1000);else run();
+ return true
+}
+
 let audio,master,paper;
 function unlockAudio(){
+ primeMobile();
  try{
   if(!audio||audio.state==='closed'){
    audio=new (window.AudioContext||window.webkitAudioContext)();
@@ -203,7 +264,10 @@ function unlockAudio(){
    const samples=paper.getChannelData(0);
    for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1;
   }
-  if(audio.state==='suspended'||audio.state==='interrupted')audio.resume().catch(()=>{})
+  if(audio.state==='suspended'||audio.state==='interrupted'){
+   audio.resume().catch(()=>{});
+   const warm=audio.createBufferSource();warm.buffer=audio.createBuffer(1,1,audio.sampleRate);warm.connect(audio.destination);warm.start()
+  }
  }catch{}
 }
 function ping(at,from,to,duration,level,kind='sine'){
@@ -227,6 +291,7 @@ function rustle(at,from,to,duration,level){
  src.start(at);src.stop(at+duration)
 }
 function sound(type,delay=0,p=0){
+ if(playClip(type,delay,p))return;
  if(!audio||!master||!paper)return;
  try{
   if(audio.state!=='running')unlockAudio();
@@ -334,7 +399,7 @@ function draw(v){
   const cards=h.map(n=>n?'<div class="card '+(v.bonus[n]?'bonus ':'')+(win&&r.blessed.includes(n)?'lit':'')+'"><em>'+roman[n]+'</em><b>'+n+'</b><span>+'+v.bonus[n]+'×</span></div>':'<div class="card back">✧</div>').join('');
   return '<section id="seat'+i+'" class="'+(i===me?'mine':'opponent')+(win?' winner':'')+(live&&i===v.turn?' turn':'')+(off?' offline':'')+'"><div class="row"><strong>'+(win?'★ ':'')+v.names[i]+'</strong>'+(v.runs[i]?'<small>×'+v.runs[i]+'</small>':'')+'<strong class="points" id="points'+i+'">'+pts+'</strong></div><progress id="bar'+i+'" max="'+v.goal+'" value="'+pts+'"></progress><div class="hand" style="--n:'+h.length+'">'+cards+'</div><b class="total '+(v.bust[i]?'out':'')+'">'+(off?'Ayrıldı':total)+'</b></section>'
  }
- const title=live?(mine?'Sıra sende':'Sıra · '+v.names[v.turn])+(v.passes?' · '+v.passes+'/'+(count-v.offline.length)+' pas':''):r.w===-1?(r.allBust?'Herkes patladı':'Berabere'):v.names[r.w]+(v.phase==='done'?' maçı kazandı':' eli kazandı');
+ const title=live?(mine?'Sıra sende':'Sıra · '+v.names[v.turn])+(v.passes?' · '+v.passes+'/'+(count-v.offline.length)+' pas':''):r.w===-1?(r.allBust?'Geçerli el yok':'Berabere'):v.names[r.w]+(v.phase==='done'?' maçı kazandı':' eli kazandı');
  const formula=r?.w>=0?'<div id="formula">'+r.total+' × '+r.mult+' × '+r.run+' = +'+r.gain+'</div>':'';
  const rail='<div class="rail">'+numbers.map(n=>'<div class="'+(v.bonus[n]?'active':'')+'">'+n+'<span>+'+v.bonus[n]+'×</span></div>').join('')+'</div>';
  const actions=live?'<button class="gold" id="hit">Kart çek</button><button id="pass">Pas geç</button>':me?'':'<button class="gold" id="next">'+(v.phase==='done'?'Rövanş':'Sonraki el')+'</button>';
@@ -394,14 +459,14 @@ function attach(c,e){
  const host=me===0;
  if(!host)link=c;
  let closed=false;
- const active=()=>epoch===e&&!closed;
+ const active=()=>epoch===e&&!closed&&(host||link===c);
  const lost=()=>{
   if(!active())return;
   closed=true;
-  if(host)depart(c);else leave('Host bağlantısı kesildi.')
+  if(host)depart(c);else if(!seen)retryGuest('Oyun kanalı açılamadı. Ağını değiştirip tekrar dene.');else leave('Host bağlantısı kesildi.')
  };
  c.on('close',lost);c.on('error',lost);
- c.on('open',()=>{if(active()&&!host)c.send({hello:guestName})});
+ c.on('open',()=>{if(active()&&!host){say('Oyun kanalı açık. Host bekleniyor…');c.send({hello:guestName})}});
  c.on('data',d=>{
   if(!active()||!d)return;
   if(!host){
@@ -423,37 +488,121 @@ function attach(c,e){
    c.playerName=label;guests.set(c,0);lobby()
   }else if(move(state,guests.get(c),d.action,d.rev))broadcast()
  });
- if(host)setTimeout(()=>{if(active()&&!guests.has(c))c.close()},16000)
+ if(host)setTimeout(()=>{if(active()&&!guests.has(c))c.close()},40000)
 }
 if(typeof document.addEventListener==='function'){
  document.addEventListener('pointerdown',unlockAudio,{passive:true});
  document.addEventListener('keydown',unlockAudio);
+ document.addEventListener('touchend',unlockAudio,{passive:true});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&audio)unlockAudio()});
 }
 let goalValue;
+$('testSound').onclick=testSound;
+let loading;
+function loadPeer(){
+ if(window.Peer)return Promise.resolve();
+ if(loading)return loading;
+ loading=new Promise((ok,no)=>{
+  const urls=['https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js','https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js'];
+  function attempt(){
+   if(!urls.length){no(Error('cdn'));return}
+   const el=document.createElement('script');el.src=urls.shift();
+   let done=false;
+   const finish=()=>{if(done)return;done=true;clearTimeout(timeout);if(window.Peer)ok();else{el.remove();attempt()}};
+   const timeout=setTimeout(finish,8500);el.onload=el.onerror=finish;document.head.append(el)
+  }
+  attempt()
+ }).finally(()=>{loading=null});
+ return loading
+}
+function extendIce(p){
+ const config=p.options?.config;
+ if(!config?.iceServers)return;
+ const servers=config.iceServers.map(server=>{
+  const urls=[].concat(server.urls||[]);
+  for(const url of urls.slice())if(/^turn:[^?]+$/.test(url)&&!urls.includes(url+'?transport=tcp'))urls.push(url+'?transport=tcp');
+  return {...server,urls}
+ });
+ servers.push({urls:'stun:stun.cloudflare.com:3478'});
+ p.options.config={...config,iceServers:servers}
+}
+let retryGuest=null;
 async function connect(role){
  unlockAudio();
  guestName=clean($('nick').value);if(!guestName)return say('Oyuncu adını gir.');
  goalValue=Number($('target').value);me=role;
- id=me?$('code').value.trim().toUpperCase():Array.from({length:6},()=> 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[random(32)]).join('');
+ id=me?$('code').value.trim().toUpperCase().replace(/İ/g,'I'):Array.from({length:6},()=> 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[random(32)]).join('');
  if(!/^[A-Z0-9]{6}$/.test(id))return say('6 karakterlik lobi ID’sini gir.');
- let e=++epoch;
+ if(typeof navigator!=='undefined'&&!window.RTCPeerConnection)return say('WebRTC desteklenmiyor. Bağlantıyı doğrudan Safari veya Chrome’da aç.');
+ const e=++epoch;
  $('create').disabled=$('join').disabled=true;say('Bağlanıyor…');
- timer=setTimeout(()=>{if(epoch===e)leave('Bağlantı zaman aşımına uğradı. ID ve ağını kontrol et.')},25000);
- try{
- if(!window.Peer)await new Promise((ok,no)=>{let script=document.createElement('script');script.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js';script.onload=ok;script.onerror=no;document.head.append(script)});
+ sound('score');
+ try{if(!window.Peer)await loadPeer()}catch{if(e===epoch)leave('Bağlantı bileşeni yüklenemedi. Ağını kontrol et.');return}
  if(e!==epoch)return;
  const key='holyjack-tr-v3-'+id;
- const p=peer=me?new Peer({secure:true}):new Peer(key,{secure:true});
- p.on('error',err=>{if(e===epoch&&!link?.open&&(!state||err.type==='unavailable-id'))leave(err.type==='peer-unavailable'?'Lobi bulunamadı. ID’yi kontrol et.':'Bağlantı kurulamadı. Tekrar dene.')});
- p.on('disconnected',()=>{if(e===epoch&&!link?.open&&!guests.size)leave('Lobi servisiyle bağlantı kesildi.')});
- p.on('connection',c=>{if(me||epoch!==e)c.close();else attach(c,e)});
- p.on('open',()=>{
- if(e!==epoch||link)return;
- if(me)attach(p.connect(key,{reliable:true,serialization:'json'}),e);
- else{clearTimeout(timer);lobby()}
- })
- }catch{if(e===epoch)leave('PeerJS yüklenemedi. İnternet bağlantını kontrol et.')}
+ let attempts=0;
+ function open(){
+  if(epoch!==e)return;
+  let p,settled=false,retries=0,reconnecting=false;
+  attempts++;
+  const active=()=>epoch===e&&peer===p;
+  function failed(reason){
+   if(!active()||settled||seen||state)return;
+   settled=true;clearTimeout(timer);
+   const old=peer;peer=null;link=null;old?.destroy();
+   if(role&&attempts<3){
+    say('Tekrar bağlanıyor… '+(attempts+1)+'/3');
+    setTimeout(open,attempts*700)
+   }else leave(reason)
+  }
+  function reconnect(){
+   if(!active()||reconnecting||p.destroyed||!p.disconnected)return;
+   if(!state&&!seen)return failed('Lobi servisine ulaşılamadı.');
+   if(role)return;
+   reconnecting=true;say('Lobi bağlantısı yenileniyor…');
+   setTimeout(()=>{
+    reconnecting=false;if(!active()||!p.disconnected)return;
+    try{p.reconnect()}catch{}
+    setTimeout(reconnect,4000)
+   },Math.min(8000,600*2**Math.min(4,retries++)))
+  }
+  retryGuest=failed;
+  try{
+   p=peer=role?new Peer({secure:true}):new Peer(key,{secure:true});
+   try{extendIce(p)}catch{}
+   timer=setTimeout(()=>failed('Lobi servisine ulaşılamadı.'),15500);
+   p.on('error',err=>{
+    if(!active())return;
+    if(err.type==='peer-unavailable')return failed('Lobi bulunamadı. ID’yi ve iki cihazın da güncel sürümde olduğunu kontrol et.');
+    if(state||seen){if(!role&&p.destroyed)say('Lobi servisi kapandı. Yeni katılım için lobi yeniden açılmalı.');else reconnect();return}
+    failed(err.type==='unavailable-id'?'ID kullanımda. Yeni lobi oluştur.':'Bağlantı kurulamadı. Başka bir ağla tekrar dene.')
+   });
+   p.on('disconnected',reconnect);
+   p.on('connection',c=>{if(role||!active())c.close();else attach(c,e)});
+   p.on('open',()=>{
+    if(!active())return;
+    retries=0;
+    if(state||seen){say('');return}
+    clearTimeout(timer);
+    if(!role){lobby();return}
+    if(link)return;
+    timer=setTimeout(()=>failed('Lobiye P2P bağlantısı kurulamadı. Wi-Fi ile mobil veri arasında geçiş yapmayı dene.'),attempts===1?15000:24000);
+    try{
+     say('Lobi aranıyor… '+attempts+'/3');
+     const c=p.connect(key,{reliable:true,serialization:'json'});
+     attach(c,e);
+     c.on('iceStateChanged',ice=>{
+      if(!active()||c!==link||seen||c.open)return;
+      if(ice==='checking')say('Host bulundu. Ağ bağlantısı deneniyor… '+attempts+'/3');
+      if(ice==='failed')failed('Host bulundu ama ağlar arasında bağlantı kurulamadı (ICE).')
+     })
+    }catch{failed('Oyun bağlantısı başlatılamadı.')}
+   })
+  }catch{leave('Bu tarayıcı WebRTC bağlantısını başlatamadı.')}
+ }
+ open()
 }
+
 $('setup').onsubmit=e=>{e.preventDefault();connect(0)};
 $('join').onclick=()=>connect(1);
 $('code').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('join').click()}};
