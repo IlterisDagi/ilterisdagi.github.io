@@ -138,6 +138,19 @@ html,body,#game{overflow-x:clip}.hand .card{isolation:isolate}#game{overflow-y:v
 .eight .opponent .total{margin-top:1px;font-size:10px}
 @media(max-height:700px){.eight .opponent .hand{--w:min(24cqw,4.6dvh)}.eight .opponent .row{font-size:10px}.eight .mine .hand{--w:min(10dvh,26cqw)}.eight aside{padding:4px 0}.eight .opponent .total{position:absolute;bottom:2px;right:2px;padding:2px;min-width:16px}.eight .opponent .hand{padding-right:18px}}
 @media(orientation:landscape) and (max-height:520px){.eight .opponent .hand{--w:5.7dvh}.eight .opponent .row{font-size:10px}}
+
+#game:not([hidden])~#fullHome{display:none}
+#fullHome{margin-left:8px}
+#fullGame{display:grid;place-items:center;min-height:34px;width:34px;padding:5px}
+#fullGame svg{width:20px;height:20px}
+html:fullscreen,html:-webkit-full-screen{background:#105344;overflow:auto}
+html.wide main{max-width:none;padding-inline:max(5px,env(safe-area-inset-left)) max(5px,env(safe-area-inset-right));padding-block:max(5px,env(safe-area-inset-top)) max(5px,env(safe-area-inset-bottom))}
+html.wide .mat{width:min(100%,850px)}
+html.wide .table{gap:5px;min-height:calc(100dvh - 60px)}
+html.wide #home,html.wide #room{max-width:580px}
+html.wide #home{padding-top:2dvh}
+@media(max-width:425px){header{gap:3px}header small{font-size:12px}#copy,#exit{font-size:12px;padding:4px 6px}}
+@media(max-width:360px){header small{max-width:56px;font-size:11px;overflow-wrap:anywhere}#copy,#exit{padding:3px;font-size:11px}}
 </style>
 <main>
 <div id="home">
@@ -151,7 +164,7 @@ html,body,#game{overflow-x:clip}.hand .card{isolation:isolate}#game{overflow-y:v
 </form></div>
 <div id="game" hidden></div>
 <div id="msg" role="status"></div><button hidden id="cancelJoin" class="slim">İptal</button>
-<button id="testSound" class="slim">Sesi dene</button><details><summary>Nasıl oynanır?</summary><p>Her iki oyuncu için 1–10 ve J kartlarından oluşan bir deste kullanılır. J 11 değerindedir. İlk kartını yalnızca sen görürsün. Pas verene kadar kart çekebilirsin. 21’i aşarsan artık kart çekemezsin ve sıran geldiğinde pas vermelisin. Kart çekmek önceki pasları sıfırlar. Herkes arka arkaya pas verince eller açılır.</p><p>21’i geçmeyen en yüksek el kazanır. En yüksek geçerli toplamı paylaşan herkes kazanır. Herkes patlarsa puan verilmez. Her kartın değeri yalnızca kendi kutsamasıyla çarpılır. Örneğin 8 ve 2× çarpanlı J, 8 + 22 = 30 puan verir. Kartın çarpanı kaçsa kart o kadar kez sayılır. Seri her eklemeyi çarpar. Kazananın son kartı, tam 21’de tüm eli kutsanır. Aynı sayının bütün kopyaları güçlenir. Yeni kutsamalar kazandığın elin puanına hemen eklenir.</p><p>Hosta bağlanamıyorsan lobideki bir arkadaşın “Arkadaşını bağla” ile davet kodu paylaşabilir. Kodu Lobi ID alanına gir. Arkadaşın oyunda kalmalı.</p><p>Host sekmeyi kapatırsa maç biter. Yalnızca güvendiğin kişilerle oyna.</p></details>
+<button id="testSound" class="slim">Sesi dene</button><button type="button" class="slim" id="fullHome">Tam ekran</button><details><summary>Nasıl oynanır?</summary><p>Her iki oyuncu için 1–10 ve J kartlarından oluşan bir deste kullanılır. J 11 değerindedir. İlk kartını yalnızca sen görürsün. Pas verene kadar kart çekebilirsin. 21’i aşarsan artık kart çekemezsin ve sıran geldiğinde pas vermelisin. Kart çekmek önceki pasları sıfırlar. Herkes arka arkaya pas verince eller açılır.</p><p>21’i geçmeyen en yüksek el kazanır. En yüksek geçerli toplamı paylaşan herkes kazanır. Herkes patlarsa puan verilmez. Her kartın değeri yalnızca kendi kutsamasıyla çarpılır. Örneğin 8 ve 2× çarpanlı J, 8 + 22 = 30 puan verir. Kartın çarpanı kaçsa kart o kadar kez sayılır. Seri her eklemeyi çarpar. Kazananın son kartı, tam 21’de tüm eli kutsanır. Aynı sayının bütün kopyaları güçlenir. Yeni kutsamalar kazandığın elin puanına hemen eklenir.</p><p>Hosta bağlanamıyorsan lobideki bir arkadaşın “Arkadaşını bağla” ile davet kodu paylaşabilir. Kodu Lobi ID alanına gir. Arkadaşın oyunda kalmalı.</p><p>Host sekmeyi kapatırsa maç biter. Yalnızca güvendiğin kişilerle oyna.</p></details>
 </main>
 <script>
 'use strict';
@@ -227,10 +240,39 @@ function leave(t=''){
  epoch++;inviteEnabled=false;viaFriend=false;forwards.clear();tunnels.clear();guests.clear();clearTimeout(timer);const old=peer;peer=link=state=seen=null;old?.destroy();
  $('game').hidden=true;$('home').hidden=false;$('create').disabled=$('join').disabled=false;say(t)
 }
+function nativeFull(){return document.fullscreenElement||document.webkitFullscreenElement}
+function refreshFull(){
+ const wide=document.documentElement.classList.contains('wide');
+ const active=!!nativeFull()||wide;
+ const title=wide?'Daralt':active?'Tam ekrandan çık':'Tam ekran';
+ for(const key of ['fullHome','fullGame']){
+  const b=$(key);if(!b)continue;
+  b.title=title;b.setAttribute('aria-label',title);b.setAttribute('aria-pressed',String(active));b.onclick=toggleFull;
+  if(key==='fullHome')b.textContent=title;
+  else b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="'+(active?'M3 9h6V3M15 3v6h6M3 15h6v6M15 21v-6h6':'M9 3H3v6M15 3h6v6M3 15v6h6M15 21h6v-6')+'"/></svg>'
+ }
+}
+async function toggleFull(){
+ const root=document.documentElement;
+ const enter=root.requestFullscreen||root.webkitRequestFullscreen;
+ const exit=document.exitFullscreen||document.webkitExitFullscreen;
+ try{
+  if(nativeFull())await exit.call(document);
+  else if(root.classList.contains('wide'))root.classList.remove('wide');
+  else if(enter)await enter.call(root);
+  else root.classList.add('wide')
+ }catch{if(!nativeFull())root.classList.add('wide')}
+ refreshFull()
+}
+if(document.documentElement){
+ for(const type of ['fullscreenchange','webkitfullscreenchange','pageshow'])document.addEventListener(type,refreshFull);
+ refreshFull()
+}
 function header(goal){
  $('cancelJoin').hidden=true;
  $('home').hidden=true;$('game').hidden=false;
- $('game').innerHTML='<header><button class="slim" id="copy">ID · '+id+' ⧉</button><small>HEDEF '+goal+'</small><button class="slim" id="speaker" aria-label="Sesi dene"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M15 8q4 4 0 8M18 5q7 7 0 14"/></svg></button><button class="slim" id="exit">Ayrıl</button></header><div id="board"></div>';
+ $('game').innerHTML='<header><button class="slim" id="copy">ID · '+id+' ⧉</button><small>HEDEF '+goal+'</small><button class="slim" id="speaker" aria-label="Sesi dene"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M15 8q4 4 0 8M18 5q7 7 0 14"/></svg></button><button class="slim" type="button" id="fullGame" aria-label="Tam ekran"></button><button class="slim" id="exit">Ayrıl</button></header><div id="board"></div>';
+ if(document.documentElement)refreshFull();
  $('speaker').onclick=testSound;
  $('exit').onclick=()=>leave();
  $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(id);say('ID kopyalandı.')}catch{say('Lobi ID · '+id)}}
@@ -252,7 +294,7 @@ function makeClip(kind){
   if(kind==='turn')y=.34*tone(t,735,17)+.4*tone(t-.11,1070,15);
   if(kind==='pass')y=.45*tone(t,430,34)+.45*tone(t-.085,260,32);
   if(kind==='score')y=.36*tone(t,1070,24)+.14*tone(t,2160,32);
-  if(kind==='hit')y=.14*(noise-prev)*Math.sin(Math.PI*Math.min(1,t/.26))**2+.55*tone(t-.25,240,40);
+  if(kind==='hit')y=.14*(noise-prev)*Math.sin(Math.PI*Math.min(1,t/.221))**2+.55*tone(t-.213,240,40);
   prev=noise;v.setInt16(44+2*j,Math.round(y*30000),true)
  }
  return URL.createObjectURL(new Blob([buf],{type:'audio/wav'}))
@@ -339,8 +381,8 @@ function sound(type,delay=0,p=0){
     ping(t,720,735,.22,.115);ping(t+.105,1060,1070,.36,.13);
     ping(t+.105,2120,2140,.15,.025);break;
    case 'hit':
-    rustle(t,1500,6300,.18,.27);rustle(t+.095,5600,900,.20,.24);
-    ping(t+.255,280,86,.105,.15,'triangle');rustle(t+.25,3100,600,.064,.21);break;
+    rustle(t,1500,6300,.153,.27);rustle(t+.081,5600,900,.17,.24);
+    ping(t+.217,280,86,.105,.15,'triangle');rustle(t+.213,3100,600,.064,.21);break;
    case 'pass':
     ping(t,510,260,.09,.13,'triangle');rustle(t,1200,650,.055,.16);
     ping(t+.078,305,155,.12,.15,'triangle');break;
@@ -365,7 +407,7 @@ function feedback(v,last){
      {transform:'translate3d('+distance+'px,-15px,0) rotate(13deg)'},
      {transform:'translate3d(-3px,0,0) rotate(-2deg)',offset:.83},
      {transform:'translate3d(0,0,0) rotate(0)'}
-    ],{duration:330,easing:'cubic-bezier(.15,.64,.32,1)'});
+    ],{duration:280,easing:'cubic-bezier(.15,.64,.32,1)'});
     animation.onfinish=()=>{seat.style.zIndex=''}
    }
   }
@@ -392,7 +434,7 @@ function tally(v){
  function frame(now){
   if(v!==seen)return;
   const {win,events,cards,to,bar,via}=tracks[current],event=events[step];
-  const card=cards[event.i],duration=reduce?120:Math.max(230,850/(1+step*.16));
+  const card=cards[event.i],duration=reduce?120:Math.max(196,723/(1+step*.16));
   if(start===null){
    start=now;viaReached=false;
    formula.textContent=event.value+' · '+event.n+'/'+event.times+'   × '+win.run+' = +'+event.amount;
