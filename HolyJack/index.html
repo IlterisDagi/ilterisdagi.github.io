@@ -122,10 +122,15 @@ html,body,#game{overflow-x:clip}.hand .card{isolation:isolate}#game{overflow-y:v
 #testSound{margin-top:14px}#game:not([hidden])~#testSound{display:none}
 #speaker{padding:5px;width:34px;min-height:34px}#speaker svg{display:block;width:20px;margin:auto}
 @media(max-width:390px){header{gap:4px}header small{font-size:12px}.slim{padding:5px 7px;font-size:12px}}
+.card em.pip{font:normal clamp(11px,24cqw,20px)/1 Georgia,serif;color:#14251e;top:5%;left:8%}
+.card em.pip.red{color:#b52538}
+#logo .card em.pip{font-size:12px}
+.multi .opponent .card em.pip{display:block;font-size:clamp(7px,22cqw,13px);top:3%;left:5%}
+#formula{max-width:100%;overflow-wrap:anywhere}
 </style>
 <main>
 <div id="home">
-<div class="hero"><div><h1>Holy<i>Jack</i></h1><p>2–7 kişilik kart düellosu</p></div><div id="logo"><div class="card"><em>X</em>10<span>✦</span></div><div class="card"><em>XI</em>11<span>✦</span></div></div>
+<div class="hero"><div><h1>Holy<i>Jack</i></h1><p>2–7 kişilik kart düellosu</p></div><div id="logo"><div class="card"><em class="pip red">♥&#xfe0e;</em>10<span>✦</span></div><div class="card"><em class="pip red">♦&#xfe0e;</em>11<span>✦</span></div></div>
 </div>
 <form id="setup">
 <label for="nick">Oyuncu adı</label><input id="nick" required maxlength="18" placeholder="Takma adın" autocomplete="nickname">
@@ -135,12 +140,30 @@ html,body,#game{overflow-x:clip}.hand .card{isolation:isolate}#game{overflow-y:v
 </form></div>
 <div id="game" hidden></div>
 <div id="msg" role="status"></div><button hidden id="cancelJoin" class="slim">İptal</button>
-<button id="testSound" class="slim">Sesi dene</button><details><summary>Nasıl oynanır?</summary><p>Her iki oyuncu için 1–11 arası bir deste kullanılır. İlk kartını yalnızca sen görürsün. Pas verene kadar kart çekebilirsin. 21’i aşarsan artık kart çekemezsin ve sıran geldiğinde pas vermelisin. Kart çekmek önceki pasları sıfırlar. Herkes arka arkaya pas verince eller açılır.</p><p>21’i geçmeyen en yüksek el kazanır. Eşitlikte veya herkes patlarsa puan verilmez. Puan = el toplamı × (1 + kart bonusları) × seri. Kazananın son kartı, tam 21’de tüm eli kutsanır. Aynı sayının bütün kopyaları güçlenir. Yeni kutsamalar kazandığın elin puanına hemen eklenir.</p><p>Host sekmeyi kapatırsa maç biter. Yalnızca güvendiğin kişilerle oyna.</p></details>
+<button id="testSound" class="slim">Sesi dene</button><details><summary>Nasıl oynanır?</summary><p>Her iki oyuncu için 1–11 arası bir deste kullanılır. İlk kartını yalnızca sen görürsün. Pas verene kadar kart çekebilirsin. 21’i aşarsan artık kart çekemezsin ve sıran geldiğinde pas vermelisin. Kart çekmek önceki pasları sıfırlar. Herkes arka arkaya pas verince eller açılır.</p><p>21’i geçmeyen en yüksek el kazanır. Eşitlikte veya herkes patlarsa puan verilmez. Her kartın değeri yalnızca kendi kutsamasıyla çarpılır. Örneğin 8 ve +1 kutsamalı 11, 8 + 22 = 30 puan verir. Galibiyet serisi bu toplamı çarpar. Kazananın son kartı, tam 21’de tüm eli kutsanır. Aynı sayının bütün kopyaları güçlenir. Yeni kutsamalar kazandığın elin puanına hemen eklenir.</p><p>Host sekmeyi kapatırsa maç biter. Yalnızca güvendiğin kişilerle oyna.</p></details>
 </main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), sum=a=>a.reduce((x,y)=>x+y,0), numbers=Array.from({length:11},(_,i)=>i+1);
-const roman='- I II III IV V VI VII VIII IX X XI'.split(' ');
+function pip(n){
+ const suit=(n-1)%4;
+ return '<em aria-hidden="true" class="pip '+(suit===1||suit===2?'red':'')+'">'+['♠','♥','♦','♣'][suit]+'&#xfe0e;</em>'
+}
+function scoreLine(r){
+ if(!r.parts)return 'Eski host sürümü · +'+r.gain;
+ const terms=r.parts.join(' + ');
+ return (r.run>1?'('+terms+') × '+r.run:terms)+' = +'+r.gain
+}
+function payouts(r,values){
+ const events=[];
+ values.forEach((value,i)=>{
+  const points=(r.parts?.[i]??value*r.mult)*r.run;
+  const factor=points/value;
+  const repeats=factor<=4?factor:1;
+  for(let n=0;n<repeats;n++)events.push({i,amount:points/repeats})
+ });
+ return events
+}
 function random(n){let a=new Uint32Array(1);do{crypto.getRandomValues(a)}while(a[0]>=4294967296-4294967296%n);return a[0]%n}
 const MAX=7;
 function match(names,goal,rev=0){
@@ -171,9 +194,10 @@ function move(s,i,action,rev){
  if(w>=0){
   const cards=s.hands[w],blessed=total===21?cards.slice():cards.slice(-1);
   for(const n of blessed)s.bonus[n]++;
-  const mult=1+sum(cards.map(x=>s.bonus[x])),run=s.runs[w]+1,gain=total*mult*run;
+  const parts=cards.map(n=>n*(1+s.bonus[n]));
+  const run=s.runs[w]+1,gain=sum(parts)*run;
   s.runs.fill(0);s.runs[w]=run;s.score[w]+=gain;
-  Object.assign(s.result,{total,mult,run,gain,blessed});
+  Object.assign(s.result,{total,parts,run,gain,blessed});
   if(s.score[w]>=s.goal)s.phase='done'
  }
  return true
@@ -340,17 +364,12 @@ function feedback(v,last){
 }
 function tally(v){
  const r=v.result,seat=$('seat'+r.w),to=$('points'+r.w),bar=$('bar'+r.w),next=$('next');
- const cards=seat.querySelectorAll('.card'),values=v.hands[r.w],factor=r.mult*r.run;
+ const cards=seat.querySelectorAll('.card'),values=v.hands[r.w];
  const finish=v.score[r.w],base=finish-r.gain;
  let pts=base;
  if(next)next.disabled=true;
  const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
- const events=[];
- // Keep each card's total visible even when the multiplier grows large.
- const repeats=factor<=4?factor:1;
- values.forEach((value,i)=>{
-  for(let n=0;n<repeats;n++)events.push({i,amount:value*factor/repeats})
- });
+ const events=payouts(r,values);
  const start=performance.now()+220;
  let delay=0,launched=0,landed=0;
  for(const [k,event] of events.entries()){
@@ -398,11 +417,11 @@ function draw(v){
  function side(i){
   const h=v.hands[i],total=v.bust[i]?'Patladı':h.includes(0)?sum(h)+' + ?':sum(h);
   const win=r?.w===i,off=v.offline.includes(i),pts=v.score[i]-(win&&!repeated?r.gain:0);
-  const cards=h.map(n=>n?'<div class="card '+(v.bonus[n]?'bonus ':'')+(win&&r.blessed.includes(n)?'lit':'')+'"><em>'+roman[n]+'</em><b>'+n+'</b><span>+'+v.bonus[n]+'×</span></div>':'<div class="card back">✧</div>').join('');
+  const cards=h.map(n=>n?'<div class="card '+(v.bonus[n]?'bonus ':'')+(win&&r.blessed.includes(n)?'lit':'')+'">'+pip(n)+'<b>'+n+'</b><span>+'+v.bonus[n]+'×</span></div>':'<div class="card back">✧</div>').join('');
   return '<section id="seat'+i+'" class="'+(i===me?'mine':'opponent')+(win?' winner':'')+(live&&i===v.turn?' turn':'')+(off?' offline':'')+'"><div class="row"><strong>'+(win?'★ ':'')+v.names[i]+'</strong>'+(v.runs[i]?'<small>×'+v.runs[i]+'</small>':'')+'<strong class="points" id="points'+i+'">'+pts+'</strong></div><progress id="bar'+i+'" max="'+v.goal+'" value="'+pts+'"></progress><div class="hand" style="--n:'+h.length+'">'+cards+'</div><b class="total '+(v.bust[i]?'out':'')+'">'+(off?'Ayrıldı':total)+'</b></section>'
  }
  const title=live?(mine?'Sıra sende':'Sıra · '+v.names[v.turn])+(v.passes?' · '+v.passes+'/'+(count-v.offline.length)+' pas':''):r.w===-1?(r.allBust?'Geçerli el yok':'Berabere'):v.names[r.w]+(v.phase==='done'?' maçı kazandı':' eli kazandı');
- const formula=r?.w>=0?'<div id="formula">'+r.total+' × '+r.mult+' × '+r.run+' = +'+r.gain+'</div>':'';
+ const formula=r?.w>=0?'<div id="formula">'+scoreLine(r)+'</div>':'';
  const rail='<div class="rail">'+numbers.map(n=>'<div class="'+(v.bonus[n]?'active':'')+'">'+n+'<span>+'+v.bonus[n]+'×</span></div>').join('')+'</div>';
  const actions=live?'<button class="gold" id="hit">Kart çek</button><button id="pass">Pas geç</button>':me?'':'<button class="gold" id="next">'+(v.phase==='done'?'Rövanş':'Sonraki el')+'</button>';
  const others=v.names.map((_,i)=>i).filter(i=>i!==me).map(side).join('');
