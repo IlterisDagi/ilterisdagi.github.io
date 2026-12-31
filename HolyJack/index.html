@@ -119,8 +119,8 @@ aside h2{overflow-wrap:anywhere}
  #room{margin-top:0}#room ol{display:grid;grid-template-columns:1fr 1fr}
 }
 html,body,#game{overflow-x:clip}.hand .card{isolation:isolate}#game{overflow-y:visible}
-#testSound{margin-top:14px}#game:not([hidden])~#testSound{display:none}
-#speaker{padding:5px;width:34px;min-height:34px}#speaker svg{display:block;width:20px;margin:auto}
+
+
 @media(max-width:390px){header{gap:4px}header small{font-size:12px}.slim{padding:5px 7px;font-size:12px}}
 .card em.pip{font:normal clamp(16.5px,36cqw,30px)/1 Georgia,serif;color:#14251e;top:5%;left:8%}
 .card em.pip.red{color:#b52538}
@@ -140,7 +140,7 @@ html,body,#game{overflow-x:clip}.hand .card{isolation:isolate}#game{overflow-y:v
 @media(orientation:landscape) and (max-height:520px){.eight .opponent .hand{--w:5.7dvh}.eight .opponent .row{font-size:10px}}
 
 #game:not([hidden])~#fullHome{display:none}
-#fullHome{margin-left:8px}
+#fullHome{margin-top:14px}
 #fullGame{display:grid;place-items:center;min-height:34px;width:34px;padding:5px}
 #fullGame svg{width:20px;height:20px}
 html:fullscreen,html:-webkit-full-screen{background:#105344;overflow:auto}
@@ -164,12 +164,12 @@ html.wide #home{padding-top:2dvh}
 </form></div>
 <div id="game" hidden></div>
 <div id="msg" role="status"></div><button hidden id="cancelJoin" class="slim">İptal</button>
-<button id="testSound" class="slim">Sesi dene</button><button type="button" class="slim" id="fullHome">Tam ekran</button><details><summary>Nasıl oynanır?</summary><p>Her iki oyuncu için 1–10 ve J kartlarından oluşan bir deste kullanılır. J 11 değerindedir. İlk kartını yalnızca sen görürsün. Pas verene kadar kart çekebilirsin. 21’i aşarsan artık kart çekemezsin ve sıran geldiğinde pas vermelisin. Kart çekmek önceki pasları sıfırlar. Herkes arka arkaya pas verince eller açılır.</p><p>21’i geçmeyen en yüksek el kazanır. En yüksek geçerli toplamı paylaşan herkes kazanır. Herkes patlarsa puan verilmez. Her kartın değeri yalnızca kendi kutsamasıyla çarpılır. Örneğin 8 ve 2× çarpanlı J, 8 + 22 = 30 puan verir. Kartın çarpanı kaçsa kart o kadar kez sayılır. Seri her eklemeyi çarpar. Kazananın son kartı, tam 21’de tüm eli kutsanır. Aynı sayının bütün kopyaları güçlenir. Yeni kutsamalar kazandığın elin puanına hemen eklenir.</p><p>Hosta bağlanamıyorsan lobideki bir arkadaşın “Arkadaşını bağla” ile davet kodu paylaşabilir. Kodu Lobi ID alanına gir. Arkadaşın oyunda kalmalı.</p><p>Host sekmeyi kapatırsa maç biter. Yalnızca güvendiğin kişilerle oyna.</p></details>
+<button type="button" class="slim" id="fullHome">Tam ekran</button><details><summary>Nasıl oynanır?</summary><p>Her iki oyuncu için A, 2–10 ve J kartlarından oluşan bir deste kullanılır. A 1, J 11 değerindedir. İlk kartını yalnızca sen görürsün. Pas verene kadar kart çekebilirsin. 21’i aşarsan artık kart çekemezsin ve sıran geldiğinde pas vermelisin. Kart çekmek önceki pasları sıfırlar. Herkes arka arkaya pas verince eller açılır.</p><p>21’i geçmeyen en yüksek el kazanır. En yüksek geçerli toplamı paylaşan herkes kazanır. Herkes patlarsa puan verilmez. Her kartın değeri yalnızca kendi kutsamasıyla çarpılır. Örneğin 8 ve 2× çarpanlı J, 8 + 22 = 30 puan verir. Kartın çarpanı kaçsa kart o kadar kez sayılır. Seri her eklemeyi çarpar. Kazananın son kartı, tam 21’de tüm eli kutsanır. Aynı sayının bütün kopyaları güçlenir. Yeni kutsamalar kazandığın elin puanına hemen eklenir.</p><p>Hosta bağlanamıyorsan lobideki bir arkadaşın “Arkadaşını bağla” ile davet kodu paylaşabilir. Kodu Lobi ID alanına gir. Arkadaşın oyunda kalmalı.</p><p>Host sekmeyi kapatırsa maç biter. Yalnızca güvendiğin kişilerle oyna.</p></details>
 </main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), sum=a=>a.reduce((x,y)=>x+y,0), numbers=Array.from({length:11},(_,i)=>i+1);
-const rank=n=>n===11?'J':n;
+const rank=n=>n===1?'A':n===11?'J':n;
 function pip(n){
  const suit=(n-1)%4;
  return '<em aria-hidden="true" class="pip '+(suit===1||suit===2?'red':'')+'">'+['♠','♥','♦','♣'][suit]+'&#xfe0e;</em>'
@@ -271,9 +271,9 @@ if(document.documentElement){
 function header(goal){
  $('cancelJoin').hidden=true;
  $('home').hidden=true;$('game').hidden=false;
- $('game').innerHTML='<header><button class="slim" id="copy">ID · '+id+' ⧉</button><small>HEDEF '+goal+'</small><button class="slim" id="speaker" aria-label="Sesi dene"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M15 8q4 4 0 8M18 5q7 7 0 14"/></svg></button><button class="slim" type="button" id="fullGame" aria-label="Tam ekran"></button><button class="slim" id="exit">Ayrıl</button></header><div id="board"></div>';
+ $('game').innerHTML='<header><button class="slim" id="copy">ID · '+id+' ⧉</button><small>HEDEF '+goal+'</small><button class="slim" type="button" id="fullGame" aria-label="Tam ekran"></button><button class="slim" id="exit">Ayrıl</button></header><div id="board"></div>';
  if(document.documentElement)refreshFull();
- $('speaker').onclick=testSound;
+
  $('exit').onclick=()=>leave();
  $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(id);say('ID kopyalandı.')}catch{say('Lobi ID · '+id)}}
 }
@@ -311,11 +311,7 @@ function primeMobile(){
   mobileFx=true;
  }catch{clips.clear()}
 }
-function testSound(){
- unlockAudio();
- if(clips.size)mobileFx=true;
- sound('turn')
-}
+
 function playClip(type,delay,p){
  const el=clips.get(type);
  if(!mobileFx||!el)return false;
@@ -647,7 +643,7 @@ function joinFriend(c,e){
  c.on('close',()=>path.close());c.on('error',()=>path.close())
 }
 
-function attach(c,e){
+function attach(c,e,accepted){
  const host=me===0;
  if(!host)link=c;
  let closed=false;
@@ -655,10 +651,16 @@ function attach(c,e){
  const lost=()=>{
   if(!active())return;
   closed=true;
-  if(host)depart(c);else if(!seen)retryGuest('Oyun kanalı açılamadı. Ağını değiştirip tekrar dene.');else leave('Host bağlantısı kesildi.')
+  if(host)depart(c);else if(!seen)retryGuest(c);else leave('Host bağlantısı kesildi.')
  };
  c.on('close',lost);c.on('error',lost);
- const greet=()=>{if(active()&&!host){say('Oyun kanalı açık. Host bekleniyor…');c.send({hello:guestName})}};
+ let greetings=0;
+ const greet=()=>{
+  if(!active()||host||seen||!c.open)return;
+  say('Oyun kanalı açık. Host bekleniyor…');
+  try{c.send({hello:guestName})}catch{return lost()}
+  if(++greetings<4&&!seen)setTimeout(greet,850*greetings)
+ };
 
  c.on('data',d=>{
   if(!active()||!d)return;
@@ -673,7 +675,7 @@ function attach(c,e){
     clearTimeout(timer);
     try{
      if(/[<>&]/.test(JSON.stringify(d.game))||!Number.isInteger(d.game.seat)||d.game.seat<1||d.game.seat>=d.game.names.length)throw Error();
-     me=d.game.seat;draw(d.game)
+     if(!seen)accepted?.();me=d.game.seat;draw(d.game)
     }catch{leave('Geçersiz oyun verisi.')}
    }
   }else if(d.route!==undefined){hostFrame(c,d,e)}else if(!guests.has(c)){
@@ -684,6 +686,8 @@ function attach(c,e){
    let label=name,k=2;
    while(state.names.includes(label))label=name.slice(0,15)+' '+k++;
    c.playerName=label;guests.set(c,0);lobby()
+  }else if(d.hello!==undefined){
+   if(c.open)c.send({game:view(state,guests.get(c))})
   }else if(move(state,guests.get(c),d.action,d.rev))broadcast()
  });
  if(c.open)greet();else c.on('open',greet);
@@ -696,7 +700,7 @@ if(typeof document.addEventListener==='function'){
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&audio)unlockAudio()});
 }
 let goalValue;
-$('testSound').onclick=testSound;
+
 let loading;
 function loadPeer(){
  if(window.Peer)return Promise.resolve();
@@ -755,7 +759,19 @@ async function connect(role){
   say('Lobi servisine bağlanılıyor… '+(role?attempts+'/3':''));
   let stage='Lobi servisi',outgoing,reverse;
   const dual=role&&!viaFriend&&attempts>1;
+  const dropped=new Set();
+  function useChannel(c){
+   if(!active()||link||seen||!c?.open||dropped.has(c))return;
+   stage='Masaya giriş';
+   attach(c,e,()=>{
+    const spare=c===outgoing?reverse:outgoing;
+    spare?.close()
+   })
+  }
   function diagnosis(){
+   if(stage==='Masaya giriş')return 'Kanal açıldı ama masa yanıt vermedi. Host oyunu ekranda açık tutsun.';
+   if(stage==='Kanal kapandı')return 'Masa bilgisi gelmeden bağlantı kesildi. İki cihazda da sayfayı yenileyip yeni lobi kurun.';
+   if(stage==='Veri kanalı')return 'Ağ bağlantısı kuruldu ama veri kanalı açılmadı.';
    if(stage!=='P2P (ICE)')return stage+' zaman aşımı. Lobi ID’sini kontrol et.';
    if(!localStun)return 'Bu cihazda STUN üzerinden dış adres bulunamadı. Başka bir ağ dene.';
    if(!remoteStun)return 'Masanın dış ağ adresi alınamadı. Masa sahibi başka bir ağ deneyebilir.';
@@ -781,12 +797,10 @@ async function connect(role){
    });
    if(dual){
     c.on('open',()=>{
-     if(!active()||link||seen){c.close();return}
-     stage='Masaya giriş';
-     attach(c,e);
-     const other=c===outgoing?reverse:outgoing;
-     other?.close()
+     if(!active()||seen){if(c!==link)c.close();return}
+     useChannel(c)
     });
+    c.on('close',()=>dropped.add(c));
     c.on('error',()=>{})
    }else{
     c.on('open',()=>{stage='Masaya giriş'});
@@ -825,7 +839,14 @@ async function connect(role){
     setTimeout(reconnect,4000)
    },Math.min(8000,600*2**Math.min(4,retries++)))
   }
-  retryGuest=failed;
+  retryGuest=c=>{
+   if(!active()||seen||link!==c)return;
+   if(!dual)return failed(stage==='Masaya giriş'?'Masa yanıt vermeden kanal kapandı.':diagnosis());
+   dropped.add(c);link=null;stage='Kanal kapandı';
+   say('Diğer bağlantı bekleniyor… '+attempts+'/3');
+   useChannel(c===outgoing?reverse:outgoing);
+   if(dropped.has(outgoing)&&dropped.has(reverse))failed(diagnosis())
+  };
   try{
    invite='P'+freshCode();p=peer=new Peer(role?prefix+invite:key,{secure:true,config:directConfig(attempts)});
    timer=setTimeout(()=>failed('Lobi servisine ulaşılamadı.'),15500);
@@ -840,7 +861,7 @@ async function connect(role){
     if(!active())return c.close();
     if(role){
      if(c.peer===key&&c.metadata?.reply){
-      if(!dual||link||reverse||c.metadata.reply!==outgoing?.connectionId)return c.close();
+      if(!dual||seen||reverse||c.metadata.reply!==outgoing?.connectionId)return c.close();
       reverse=c;monitor(c);return
      }
      return acceptFriend(c,e)
